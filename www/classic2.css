@@ -1146,30 +1146,14 @@ html.c2.c2-keep:not(.gotham) .settings-modal .settings-note p:first-child,
 html.c2.c2-keep:not(.gotham) .settings-modal .settings-note p:first-child strong { color: var(--c2-accent); }
 html.c2.c2-keep:not(.gotham) .settings-modal hr { border-color: var(--c2-rule); }
 
-/* --- Loading screen: a plain scrim and a ruled card, no blur or bloom ------ */
-html.c2.c2-keep:not(.gotham) .loading-overlay {
-  background-color: color-mix(in srgb, var(--c2-bg) 88%, transparent);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-html.c2.c2-keep:not(.gotham) .loading-icon-container {
-  padding: 20px;
-  background: var(--c2-ink);
-  border: var(--c2-line, 1px) solid var(--c2-ink);
-  border-radius: var(--c2-r-box);
-}
-html.c2.c2-keep:not(.gotham) .loading-icon-container::before,
-html.c2.c2-keep:not(.gotham) .loading-icon-container::after { content: none; }
+/* --- Loading screen: keeps the default cyan bloom and blurred backdrop ------
+   (styles.css); only the message takes the clean type. */
 html.c2.c2-keep:not(.gotham) #loadingMessage {
-  color: var(--c2-on-ink) !important;
   font-family: var(--c2-head);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* The frames are black line art: on white in light, not on black ink */
-html.c2.c2-keep.c2-light:not(.gotham) .loading-icon-container { background: var(--c2-bg); }
-html.c2.c2-keep.c2-light:not(.gotham) #loadingMessage { color: var(--c2-ink) !important; }
 
 /* --- Notifications ------------------------------------------------------------ */
 html.c2.c2-keep:not(.gotham) .shiny-notification {
@@ -1202,3 +1186,30 @@ html.c2.c2-keep:not(.gotham) .c2-card-art .l line { fill: none; stroke: var(--c2
 html.c2.c2-keep:not(.gotham) .c2-card-art .box { fill: var(--c2-field); stroke: var(--c2-ink); stroke-opacity: 0.6; stroke-width: 1.2; }
 html.c2.c2-keep:not(.gotham) .c2-card-art .a { fill: none; stroke: var(--c2-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 html.c2.c2-keep:not(.gotham) .c2-card-art .h { fill: none; stroke: var(--c2-accent); stroke-width: 1.8; }
+
+/* --- Glow: a soft fluorescent halo in the mascot colour on pills and buttons,
+   brighter on hover. Comes last so it wins over the "no shadow" rules above. */
+html.c2.c2-keep:not(.gotham) :is(
+  .search-group #searchButton, .btn.ql-chip, .atlas-feature-btn,
+  #landing_container .btn-outline-secondary,
+  ul#main_app_tabs.nav-pills .nav-link, #settings_tabs.nav-pills .nav-link,
+  #look_selector .btn, #theme_selector .btn, #season_selector .btn, .pool-switch .btn,
+  #btn_cell_known, #btn_virus_known, .source-chip, .modal-content a.btn-download-pill,
+  .modal-footer .btn, #openDownloadOptions, #applyFont, .add-to-reading-list-inline,
+  .remove-from-list-btn, .settings-save, #submit_feedback_btn) {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c2-accent) 48%, transparent) !important;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+html.c2.c2-keep:not(.gotham) :is(
+  .search-group #searchButton, .btn.ql-chip, .atlas-feature-btn,
+  #landing_container .btn-outline-secondary,
+  ul#main_app_tabs.nav-pills .nav-link, #settings_tabs.nav-pills .nav-link,
+  #look_selector .btn, #theme_selector .btn, #season_selector .btn, .pool-switch .btn,
+  #btn_cell_known, #btn_virus_known, .source-chip, .modal-content a.btn-download-pill,
+  .modal-footer .btn, #openDownloadOptions, #applyFont, .add-to-reading-list-inline,
+  .remove-from-list-btn, .settings-save, #submit_feedback_btn):is(:hover, :focus-visible) {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--c2-accent) 72%, transparent) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.c2.c2-keep:not(.gotham) :is(.search-group #searchButton, .btn.ql-chip) { transition: none; }
+}
