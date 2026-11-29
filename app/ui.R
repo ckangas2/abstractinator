@@ -54,8 +54,18 @@ fluidPage(
     # saving: ?look=gotham, or ?season=none|halloween|thanksgiving|christmas.
     tags$link(rel = "stylesheet", type = "text/css",
               href = paste0("gotham.css?v=", as.integer(file.mtime("www/gotham.css")))),
-    tags$script(src = paste0("gotham.js?v=", as.integer(file.mtime("www/gotham.js"))))
+    tags$script(src = paste0("gotham.js?v=", as.integer(file.mtime("www/gotham.js")))),
+
+    # "Classic v2", a hidden look while it is tried out: off unless the
+    # address has ?look=classic2 or ?look=classic2-light, and never saved.
+    # Loaded after gotham.css/js so it wins where both apply.
+    tags$link(rel = "stylesheet", type = "text/css",
+              href = paste0("classic2.css?v=", as.integer(file.mtime("www/classic2.css")))),
+    tags$script(src = paste0("classic2.js?v=", as.integer(file.mtime("www/classic2.js"))))
   ),
+
+  # Classic v2 header (hidden unless ?look=classic2; see www/classic2.js).
+  HTML(paste(readLines("app/partials/classic2-header.html", warn = FALSE), collapse = "\n")),
   
   # ========================================================================
   # BTC DONATION BUTTON
@@ -129,6 +139,9 @@ fluidPage(
     # One line on what this is, for first-time visitors. Folds away with the
     # landing content once a search runs.
     p(class = "app-tagline", "A search tool for biomedical literature"),
+
+    # Classic v2 heading (hidden unless ?look=classic2).
+    HTML(paste(readLines("app/partials/classic2-hero.html", warn = FALSE), collapse = "\n")),
 
     # 1. Search Bar Row (Container becomes the anchor)
     div(
@@ -241,6 +254,8 @@ fluidPage(
         h4("Atlasinator"),
         p("Every oncolytic virus, phage therapy and AAV gene therapy in the registry as one interactive map: ",
           "virus families and capsids, transgenes, the diseases they target, and who is behind them."),
+        # Shorter line for Classic v2 (hidden in the other looks).
+        p(class = "c2-only", style = "display: none;", "Every program in the registry, as one interactive map."),
         div(class = "atlas-feature-links",
           tags$a(href = "registry/atlas.html", target = "_blank", rel = "noopener",
                  class = "btn btn-sm atlas-feature-btn", "Oncolytic viruses \u2192"),

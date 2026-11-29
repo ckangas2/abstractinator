@@ -8,6 +8,13 @@ Development before v2.0.0 was untagged; see the git history for detail.
 
 ## [Unreleased]
 
+### Added
+- "Classic v2", a new look being tried out, hidden behind `?look=classic2`
+  (dark) and `?look=classic2-light`: the four tools move into a header bar,
+  the feature cards go, the Atlasinator keeps its panel, and there is no glow.
+  Visitors who don't use those addresses see no change. Its fonts (Archivo,
+  Source Serif 4) are served from the site like Gotham's.
+
 ### Privacy
 - Visitors' IP addresses are no longer written to the MCP server's access log:
   uvicorn trusted the tunnel's X-Forwarded-For header and logged the real
