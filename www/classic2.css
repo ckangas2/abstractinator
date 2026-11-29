@@ -1187,8 +1187,10 @@ html.c2.c2-keep:not(.gotham) .c2-card-art .box { fill: var(--c2-field); stroke: 
 html.c2.c2-keep:not(.gotham) .c2-card-art .a { fill: none; stroke: var(--c2-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 html.c2.c2-keep:not(.gotham) .c2-card-art .h { fill: none; stroke: var(--c2-accent); stroke-width: 1.8; }
 
-/* --- Glow: a soft fluorescent halo in the mascot colour on pills and buttons,
-   brighter on hover. Comes last so it wins over the "no shadow" rules above. */
+/* --- Glow: a soft halo in the mascot colour, only on a pill or button that
+   is hovered, focused from the keyboard, or selected. Selected ones are also
+   filled with the mascot colour. Comes last so it wins over the "no shadow"
+   rules above. */
 html.c2.c2-keep:not(.gotham) :is(
   .search-group #searchButton, .btn.ql-chip, .atlas-feature-btn,
   #landing_container .btn-outline-secondary,
@@ -1197,7 +1199,6 @@ html.c2.c2-keep:not(.gotham) :is(
   #btn_cell_known, #btn_virus_known, .source-chip, .modal-content a.btn-download-pill,
   .modal-footer .btn, #openDownloadOptions, #applyFont, .add-to-reading-list-inline,
   .remove-from-list-btn, .settings-save, #submit_feedback_btn) {
-  box-shadow: 0 0 12px color-mix(in srgb, var(--c2-accent) 48%, transparent) !important;
   transition: box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 html.c2.c2-keep:not(.gotham) :is(
@@ -1208,7 +1209,26 @@ html.c2.c2-keep:not(.gotham) :is(
   #btn_cell_known, #btn_virus_known, .source-chip, .modal-content a.btn-download-pill,
   .modal-footer .btn, #openDownloadOptions, #applyFont, .add-to-reading-list-inline,
   .remove-from-list-btn, .settings-save, #submit_feedback_btn):is(:hover, :focus-visible) {
-  box-shadow: 0 0 20px color-mix(in srgb, var(--c2-accent) 72%, transparent) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c2-accent) 65%, transparent) !important;
+}
+/* Selected: tabs, look / companion / season choices, the Viruses-Bacteria
+   switch, the active source filter, the current table page, and a result
+   that is already in the reading list. */
+html.c2.c2-keep:not(.gotham) :is(
+  ul#main_app_tabs.nav-pills .nav-link.active, #settings_tabs.nav-pills .nav-link.active,
+  #look_selector .btn.active, #theme_selector .btn.active, #season_selector .btn.active,
+  .pool-switch .btn.active, .source-chip.is-active,
+  .dataTables_wrapper .dataTables_paginate a.paginate_button.current,
+  .dataTables_wrapper .dataTables_paginate .page-item.active .page-link,
+  .add-to-reading-list-inline.btn-success, .add-to-reading-list-inline.added-to-reading-list) {
+  background: var(--c2-accent) !important;
+  border-color: var(--c2-accent) !important;
+  color: var(--c2-on-accent) !important;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--c2-accent) 60%, transparent) !important;
+}
+html.c2.c2-keep:not(.gotham) .source-chip.is-active .source-chip-count {
+  background: color-mix(in srgb, var(--c2-on-accent) 18%, transparent);
+  color: var(--c2-on-accent);
 }
 @media (prefers-reduced-motion: reduce) {
   html.c2.c2-keep:not(.gotham) :is(.search-group #searchButton, .btn.ql-chip) { transition: none; }
