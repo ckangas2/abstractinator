@@ -7,8 +7,8 @@ title: "The Abstractinator: Automated Boolean Search Tool for Rapid Acquisition,
 authors:
   - family-names: Kangas
     given-names: Chase
-version: 2.1.0
-date-released: 2026-11-07
+version: 2.2.0
+date-released: 2026-11-29
 url: "https://abstractinator.me"
 repository-code: "https://github.com/ckangas2/abstractinator"
 license: MIT

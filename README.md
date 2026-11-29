@@ -220,7 +220,8 @@ server {
 }
 ```
 
-**Fonts**: the Gotham theme's two web fonts are served from the site itself, never from
+**Fonts**: the web fonts (Archivo and Source Serif 4 for the Classic look, Rajdhani and
+Saira Stencil One for Gotham) are served from the site itself, never from
 Google (which would send each visitor's IP to Google). Fetch them once, into `www/fonts/`
 (not in git):
 
@@ -373,7 +374,7 @@ by Magnific); line-art animations from the Noun Project. Details in [CREDITS.md]
 
 If you use The Abstractinator in your research, please cite:
 
-> Kangas, C. (2026). The Abstractinator: Automated Boolean Search Tool for Rapid Acquisition, Classification, and Triage of Immuno-Networks And Therapeutic Oncolytic Research (Version 2.1.0) [Computer software]. https://abstractinator.me
+> Kangas, C. (2026). The Abstractinator: Automated Boolean Search Tool for Rapid Acquisition, Classification, and Triage of Immuno-Networks And Therapeutic Oncolytic Research (Version 2.2.0) [Computer software]. https://abstractinator.me
 
 ```bibtex
 @software{TheAbstractinator2026,
@@ -381,7 +382,7 @@ If you use The Abstractinator in your research, please cite:
   title   = {The Abstractinator: Automated Boolean Search Tool for Rapid Acquisition, Classification, and Triage of Immuno-Networks And Therapeutic Oncolytic Research},
   year    = {2026},
   url     = {https://abstractinator.me},
-  version = {2.1.0}
+  version = {2.2.0}
 }
 ```
 

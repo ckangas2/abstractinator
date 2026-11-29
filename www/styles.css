@@ -2641,3 +2641,9 @@ a.landing-card-link:focus-visible .landing-card {
 .full-width-search-area > h2 a.home-link,
 .full-width-search-area > h2 a.home-link:hover,
 .full-width-search-area > h2 a.home-link:focus { color: inherit; text-decoration: none; }
+
+/* The Atlasinator title links to the oncolytic atlas (app/ui.R); it keeps the
+   heading's look and takes the accent on hover. */
+.atlas-feature-text h4 a.atlas-feature-title { color: inherit; text-decoration: none; }
+.atlas-feature-text h4 a.atlas-feature-title:hover,
+.atlas-feature-text h4 a.atlas-feature-title:focus-visible { color: var(--accent-primary); }

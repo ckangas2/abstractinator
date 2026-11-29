@@ -116,12 +116,12 @@
           title = "Appearance",
           br(),
 
-          # 0. Look: Classic (the mascot sets the colours) or Gotham (the
-          # season sets them; the mascot rides the moon). Applied and
-          # remembered in the browser by www/gotham.js.
+          # 0. Look: Classic (dark) or Light (the mascot sets the accent), or
+          # Gotham (the season sets the colours; the mascot rides the moon).
+          # Applied and remembered in the browser by www/gotham.js.
           div(style = "text-align: center; margin-bottom: 14px;",
               h4("Choose Your Look", style = "font-weight: 700; letter-spacing: 1px; color: #fff;"),
-              p("Classic colours follow your companion. In Gotham the season sets the colours and your companion rides the moon.",
+              p("Classic and Light take their accent colour from your companion. In Gotham the season sets the colours and your companion rides the moon.",
                 style = "color: #aaa; font-size: 0.9em;")
           ),
           div(style = "display: flex; justify-content: center; margin-bottom: 12px;",
@@ -129,8 +129,9 @@
                 inputId = "look_selector",
                 label = NULL,
                 choiceNames = list(tagList(icon("droplet"), " Classic"),
+                                   tagList(icon("sun"), " Light"),
                                    tagList(icon("city"), " Gotham")),
-                choiceValues = c("classic", "gotham"),
+                choiceValues = c("classic", "light", "gotham"),
                 selected = (input$client_look$look %||% "classic"),
                 justified = TRUE, status = "primary", size = "lg",
                 checkIcon = list(yes = icon("check-circle"), no = icon("circle", style = "opacity: 0.2;"))

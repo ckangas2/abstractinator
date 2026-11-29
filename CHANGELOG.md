@@ -8,14 +8,20 @@ Development before v2.0.0 was untagged; see the git history for detail.
 
 ## [Unreleased]
 
-### Added
-- "Classic v2", a new look being tried out, hidden behind `?look=classic2`
-  (dark) and `?look=classic2-light`: the four tools move into a header bar,
-  the feature cards go, the Atlasinator keeps its panel, and there is no glow.
-  `?look=clean` and `?look=clean-light` keep today's layout and change only
-  the style. In the clean look the four feature cards show small line
-  drawings (`app/partials/card-*.svg`) instead of icon-font pictures. Visitors who don't use those addresses see no change. Its fonts (Archivo,
-  Source Serif 4) are served from the site like Gotham's.
+## [2.2.0] - 2026-11-29
+
+### Changed
+- New Classic look, now the default: the same layout, redrawn with thin
+  ruled boxes and rounded corners instead of frosted glass, Archivo headings
+  over Source Serif 4 text, and no glow except a halo in the companion's
+  colour on hovered and selected buttons (selected ones fill with it). It
+  covers every page, table, chart and pop-up. The four feature cards show
+  line drawings (`app/partials/card-*.svg`) in the Atlasinator's style.
+  Settings -> Look now offers Classic (dark), Light and Gotham; Gotham is
+  unchanged, and anyone who chose it keeps it. The previous Classic stays at
+  `?look=old` for a while. Fonts are served from the site, like Gotham's.
+- Clicking "The Abstractinator" title goes back to the home page; clicking
+  the Atlasinator title opens the oncolytic virus atlas.
 
 ### Privacy
 - Visitors' IP addresses are no longer written to the MCP server's access log:

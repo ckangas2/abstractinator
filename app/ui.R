@@ -56,16 +56,12 @@ fluidPage(
               href = paste0("gotham.css?v=", as.integer(file.mtime("www/gotham.css")))),
     tags$script(src = paste0("gotham.js?v=", as.integer(file.mtime("www/gotham.js")))),
 
-    # "Classic v2", a hidden look while it is tried out: off unless the
-    # address has ?look=classic2 or ?look=classic2-light, and never saved.
-    # Loaded after gotham.css/js so it wins where both apply.
+    # The Classic look (default), dark or light; switched on by gotham.js
+    # (classes c2 c2-keep [c2-light] on <html>). After gotham.css so it wins
+    # where both could apply.
     tags$link(rel = "stylesheet", type = "text/css",
-              href = paste0("classic2.css?v=", as.integer(file.mtime("www/classic2.css")))),
-    tags$script(src = paste0("classic2.js?v=", as.integer(file.mtime("www/classic2.js"))))
+              href = paste0("classic2.css?v=", as.integer(file.mtime("www/classic2.css"))))
   ),
-
-  # Classic v2 header (hidden unless ?look=classic2; see www/classic2.js).
-  HTML(paste(readLines("app/partials/classic2-header.html", warn = FALSE), collapse = "\n")),
   
   # ========================================================================
   # BTC DONATION BUTTON
@@ -143,9 +139,6 @@ fluidPage(
     # One line on what this is, for first-time visitors. Folds away with the
     # landing content once a search runs.
     p(class = "app-tagline", "A search tool for biomedical literature"),
-
-    # Classic v2 heading (hidden unless ?look=classic2).
-    HTML(paste(readLines("app/partials/classic2-hero.html", warn = FALSE), collapse = "\n")),
 
     # 1. Search Bar Row (Container becomes the anchor)
     div(
@@ -255,11 +248,11 @@ fluidPage(
              HTML(paste(readLines("app/partials/atlas-thumb.svg", warn = FALSE), collapse = ""))),
       div(class = "atlas-feature-text",
         span(class = "atlas-feature-tag", "New \u00b7 Beta"),
-        h4("Atlasinator"),
+        # The title opens the oncolytic virus atlas, like the first button.
+        h4(tags$a(href = "registry/atlas.html", target = "_blank", rel = "noopener",
+                  class = "atlas-feature-title", "Atlasinator")),
         p("Every oncolytic virus, phage therapy and AAV gene therapy in the registry as one interactive map: ",
           "virus families and capsids, transgenes, the diseases they target, and who is behind them."),
-        # Shorter line for Classic v2 (hidden in the other looks).
-        p(class = "c2-only", style = "display: none;", "Every program in the registry, as one interactive map."),
         div(class = "atlas-feature-links",
           tags$a(href = "registry/atlas.html", target = "_blank", rel = "noopener",
                  class = "btn btn-sm atlas-feature-btn", "Oncolytic viruses \u2192"),
@@ -279,7 +272,8 @@ fluidPage(
     # 2. Feature Cards (each one opens a short explainer with a way to try it)
     local({
       # art: a small line drawing in app/partials/, shown instead of the icon
-      # in ?look=clean only (www/classic2.css); hidden everywhere else.
+      # in the Classic and Light looks (www/classic2.css); hidden in the
+      # others.
       feature_card <- function(id, ic, title, blurb, art) {
         column(3,
           actionLink(id, class = "landing-card-link",
