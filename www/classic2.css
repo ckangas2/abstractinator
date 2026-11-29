@@ -387,12 +387,13 @@ html.c2:not(.c2-keep):not(.gotham) .thin-footer a:hover { color: var(--c2-accent
 html.c2.c2-keep:not(.gotham) {
   --c2-r-box: 16px;   /* boxes: search card, note, Atlasinator, cards */
   --c2-r-ctl: 10px;   /* search field and button, Atlasinator links */
+  --c2-line: 1px;     /* every ruled line and outline */
 }
 html.c2.c2-keep:not(.gotham) .hamburger-btn {
   background: transparent !important;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 2px solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-ink) !important;
   color: var(--c2-ink) !important;
   box-shadow: none !important;
 }
@@ -403,7 +404,7 @@ html.c2.c2-keep:not(.gotham) .full-width-search-area {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 2px solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-ink);
   border-radius: var(--c2-r-box);
   box-shadow: none;
 }
@@ -428,12 +429,12 @@ html.c2.c2-keep:not(.gotham) .search-group #searchTerm {
   font-size: 18px;
   color: var(--c2-ink) !important;
   background-color: var(--c2-field) !important;
-  border: 2px solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-ink) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
 }
 html.c2.c2-keep:not(.gotham) .search-group #searchTerm::placeholder { color: var(--c2-muted); }
-html.c2.c2-keep:not(.gotham) .search-group #searchTerm:focus { outline: 3px solid var(--c2-accent) !important; outline-offset: 2px; }
+html.c2.c2-keep:not(.gotham) .search-group #searchTerm:focus { outline: 2px solid var(--c2-accent) !important; outline-offset: 2px; }
 html.c2.c2-keep:not(.gotham) .search-group #searchButton {
   box-sizing: border-box;
   height: 54px;
@@ -445,7 +446,7 @@ html.c2.c2-keep:not(.gotham) .search-group #searchButton {
   text-transform: uppercase;
   background-color: var(--c2-ink) !important;
   color: var(--c2-on-ink) !important;
-  border: 2px solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-ink) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
   transform: none !important;
@@ -483,7 +484,7 @@ html.c2.c2-keep:not(.gotham) .btn.ql-chip {
   font-size: 14px !important;
   font-weight: 700;
   color: var(--c2-ink) !important;
-  border: 2px solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-ink) !important;
   box-shadow: none !important;
 }
 html.c2.c2-keep:not(.gotham) .btn.ql-chip:hover,
@@ -499,7 +500,7 @@ html.c2.c2-keep:not(.gotham) #landing_container { opacity: 1 !important; }
 /* Search-time / API-key note */
 html.c2.c2-keep:not(.gotham) #landing_container > div:first-child {
   background: transparent !important;
-  border: 2px solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-ink) !important;
   border-radius: var(--c2-r-box) !important;
   font-family: var(--c2-serif);
 }
@@ -512,7 +513,7 @@ html.c2.c2-keep:not(.gotham) #landing_container > div:first-child a { color: var
 
 /* Atlasinator panel */
 html.c2.c2-keep:not(.gotham) .atlas-feature {
-  border: 2px solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-ink);
   border-radius: var(--c2-r-box);
   background: transparent;
   backdrop-filter: none;
@@ -529,7 +530,7 @@ html.c2.c2-keep:not(.gotham) .atlas-feature-text h4 {
 }
 html.c2.c2-keep:not(.gotham) .atlas-feature-text p { font-family: var(--c2-serif); color: var(--c2-text); }
 html.c2.c2-keep:not(.gotham) .atlas-feature-tag {
-  border-width: 2px;
+  border-width: var(--c2-line);
   border-color: var(--c2-accent);
   color: var(--c2-accent);
   border-radius: 6px;
@@ -545,7 +546,7 @@ html.c2.c2-keep:not(.gotham) .atlas-feature-btn:focus {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--c2-ink);
-  border: 2px solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-ink);
   border-radius: var(--c2-r-ctl);
 }
 html.c2.c2-keep:not(.gotham) .atlas-feature-btn:hover {
@@ -559,7 +560,7 @@ html.c2.c2-keep:not(.gotham) .landing-card {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 2px solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-ink);
   border-radius: var(--c2-r-box);
   box-shadow: none;
 }
@@ -582,7 +583,7 @@ html.c2.c2-keep:not(.gotham) .landing-card p { font-family: var(--c2-serif); col
 html.c2.c2-keep:not(.gotham) #landing_container > div[style*="margin-top: 30px"] { color: var(--c2-muted) !important; }
 html.c2.c2-keep:not(.gotham) #landing_container > div[style*="margin-top: 30px"] a { color: var(--c2-text) !important; }
 html.c2.c2-keep:not(.gotham) #landing_container .btn-outline-secondary {
-  border: 2px solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-ink) !important;
   color: var(--c2-ink) !important;
   font-family: var(--c2-head);
   font-weight: 700;
@@ -591,7 +592,7 @@ html.c2.c2-keep:not(.gotham) #landing_container .btn-outline-secondary {
 /* Footer */
 html.c2.c2-keep:not(.gotham) .thin-footer {
   background-color: var(--c2-bg);
-  border-top: 2px solid var(--c2-ink);
+  border-top: var(--c2-line) solid var(--c2-ink);
   color: var(--c2-muted);
   font-family: var(--c2-head);
   font-weight: 700;
