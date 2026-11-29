@@ -605,3 +605,16 @@ html.c2.c2-keep:not(.gotham) .thin-footer a:hover { color: var(--c2-accent); }
 
 /* The title goes back to the home page (all looks; the link is in ui.R). */
 html.c2:not(.gotham) .full-width-search-area > h2 a.home-link:hover { color: var(--c2-accent); }
+
+/* Feature cards: line drawings (app/partials/card-*.svg) instead of the
+   icon-font pictures, in the same hand as the Atlasinator thumbnail. */
+html.c2.c2-keep:not(.gotham) .landing-card > i.fa,
+html.c2.c2-keep:not(.gotham) .landing-card > i.fas,
+html.c2.c2-keep:not(.gotham) .landing-card > svg.svg-inline--fa { display: none !important; }
+html.c2.c2-keep:not(.gotham) .c2-card-art-wrap { display: block !important; margin: 0 auto 14px; max-width: 170px; }
+html.c2.c2-keep:not(.gotham) .c2-card-art { display: block; width: 100%; height: auto; overflow: visible; }
+html.c2.c2-keep:not(.gotham) .c2-card-art .l path,
+html.c2.c2-keep:not(.gotham) .c2-card-art .l line { fill: none; stroke: var(--c2-ink); stroke-opacity: 0.35; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+html.c2.c2-keep:not(.gotham) .c2-card-art .box { fill: var(--c2-field); stroke: var(--c2-ink); stroke-opacity: 0.6; stroke-width: 1.2; }
+html.c2.c2-keep:not(.gotham) .c2-card-art .a { fill: none; stroke: var(--c2-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.c2.c2-keep:not(.gotham) .c2-card-art .h { fill: none; stroke: var(--c2-accent); stroke-width: 1.8; }

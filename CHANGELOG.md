@@ -13,7 +13,8 @@ Development before v2.0.0 was untagged; see the git history for detail.
   (dark) and `?look=classic2-light`: the four tools move into a header bar,
   the feature cards go, the Atlasinator keeps its panel, and there is no glow.
   `?look=clean` and `?look=clean-light` keep today's layout and change only
-  the style. Visitors who don't use those addresses see no change. Its fonts (Archivo,
+  the style. In the clean look the four feature cards show small line
+  drawings (`app/partials/card-*.svg`) instead of icon-font pictures. Visitors who don't use those addresses see no change. Its fonts (Archivo,
   Source Serif 4) are served from the site like Gotham's.
 
 ### Privacy

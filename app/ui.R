@@ -278,11 +278,15 @@ fluidPage(
 
     # 2. Feature Cards (each one opens a short explainer with a way to try it)
     local({
-      feature_card <- function(id, ic, title, blurb) {
+      # art: a small line drawing in app/partials/, shown instead of the icon
+      # in ?look=clean only (www/classic2.css); hidden everywhere else.
+      feature_card <- function(id, ic, title, blurb, art) {
         column(3,
           actionLink(id, class = "landing-card-link",
             div(class = "landing-card",
                 icon(ic, "fa-3x", style = "color: var(--accent-primary); margin-bottom: 15px;"),
+                span(class = "c2-card-art-wrap", style = "display: none;",
+                     HTML(paste(readLines(file.path("app/partials", art), warn = FALSE), collapse = ""))),
                 h4(title),
                 p(blurb, style = "color: #aaa;")
             )
@@ -291,13 +295,13 @@ fluidPage(
       }
       fluidRow(
         feature_card("card_dedup", "filter", "Deduplicatinator",
-                     "Searches Europe PMC, OpenAlex, ClinicalTrials.gov, bioRxiv, NIH, NSF & more at once."),
+                     "Searches Europe PMC, OpenAlex, ClinicalTrials.gov, bioRxiv, NIH, NSF & more at once.", art = "card-dedup.svg"),
         feature_card("card_plot", "chart-area", "Plotinator",
-                     "Plot the viruses and immune cells in your results over time."),
+                     "Plot the viruses and immune cells in your results over time.", art = "card-plot.svg"),
         feature_card("card_read", "book-open", "Readinator",
-                     "Build and export a targeted reading list to Zotero or EndNote."),
+                     "Build and export a targeted reading list to Zotero or EndNote.", art = "card-read.svg"),
         feature_card("agent_info", "robot", "Agentinator",
-                     "Let your AI assistant search The Abstractinator and read open-access full text via MCP. Connector URL: https://mcp.abstractinator.me/mcp")
+                     "Let your AI assistant search The Abstractinator and read open-access full text via MCP. Connector URL: https://mcp.abstractinator.me/mcp", art = "card-agent.svg")
       )
     }),
 
