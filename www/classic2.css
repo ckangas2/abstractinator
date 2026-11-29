@@ -617,16 +617,28 @@ html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#4da6ff"] 
 html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#4caf50"] { color: #1e7a3c !important; border-color: #1e7a3c !important; }
 html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#00bfa5"] { color: #00695c !important; border-color: #00695c !important; }
 html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#b388ff"] { color: #6a3fb5 !important; border-color: #6a3fb5 !important; }
-/* Registry programs: chips beside titles, cards in the Therapinator */
+/* Registry programs: chips beside titles, cards in the Therapinator.
+   The chips keep their own amber (styles.css), so they read as a different
+   kind of tag from the source badges and the accent; darker amber in light. */
 html.c2.c2-keep:not(.gotham) table.dataTable tbody td a.program-chip,
 html.c2.c2-keep:not(.gotham) a.program-chip {
-  color: var(--c2-ink) !important;
-  border: var(--c2-line, 1px) solid var(--c2-stroke);
+  color: #ffd54f !important;
+  border: var(--c2-line, 1px) solid #ffd54f;
   border-radius: 6px;
   font-family: var(--c2-head);
 }
 html.c2.c2-keep:not(.gotham) table.dataTable tbody td a.program-chip:hover,
-html.c2.c2-keep:not(.gotham) a.program-chip:hover { color: var(--c2-accent) !important; border-color: var(--c2-accent); background: transparent; }
+html.c2.c2-keep:not(.gotham) a.program-chip:hover,
+html.c2.c2-keep:not(.gotham) a.program-chip:focus-visible {
+  color: #ffe082 !important;
+  border-color: #ffe082;
+  background: rgba(255, 213, 79, 0.15);
+}
+html.c2.c2-keep.c2-light:not(.gotham) table.dataTable tbody td a.program-chip,
+html.c2.c2-keep.c2-light:not(.gotham) a.program-chip { color: #7a5600 !important; border-color: #a87700; }
+html.c2.c2-keep.c2-light:not(.gotham) table.dataTable tbody td a.program-chip:hover,
+html.c2.c2-keep.c2-light:not(.gotham) a.program-chip:hover,
+html.c2.c2-keep.c2-light:not(.gotham) a.program-chip:focus-visible { color: #5c4100 !important; border-color: #7a5600; background: rgba(168, 119, 0, 0.12); }
 html.c2.c2-keep:not(.gotham) .program-card { border: var(--c2-line, 1px) solid var(--c2-stroke); border-radius: var(--c2-r-box); }
 html.c2.c2-keep:not(.gotham) .program-card:hover,
 html.c2.c2-keep:not(.gotham) .program-card:focus { border-color: var(--c2-accent); background: transparent; }
