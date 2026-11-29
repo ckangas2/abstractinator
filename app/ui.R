@@ -130,7 +130,11 @@ fluidPage(
   ")),
     # ---------------------------------
     
-    h2("The Abstractinator"),
+    # The title goes back to the home page: a fresh load of the same address,
+    # so a ?look= preview is kept. Plain link if scripts are off.
+    h2(tags$a(href = "./", class = "home-link", title = "Back to the home page",
+              onclick = "window.location.href = window.location.pathname + window.location.search; return false;",
+              "The Abstractinator")),
 
     # Skyline under the title: city, moon with the mascot, seasonal
     # decorations. Hidden unless www/gotham.css is loaded.

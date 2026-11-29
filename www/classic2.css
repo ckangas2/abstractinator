@@ -384,6 +384,10 @@ html.c2:not(.c2-keep):not(.gotham) .thin-footer a:hover { color: var(--c2-accent
    ?look=clean / ?look=clean-light: today's layout, untouched, in the new
    style. Only borders, corners, glow, type and colour change here.
    ========================================================================== */
+html.c2.c2-keep:not(.gotham) {
+  --c2-r-box: 16px;   /* boxes: search card, note, Atlasinator, cards */
+  --c2-r-ctl: 10px;   /* search field and button, Atlasinator links */
+}
 html.c2.c2-keep:not(.gotham) .hamburger-btn {
   background: transparent !important;
   backdrop-filter: none;
@@ -400,7 +404,7 @@ html.c2.c2-keep:not(.gotham) .full-width-search-area {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: 2px solid var(--c2-ink);
-  border-radius: 0;
+  border-radius: var(--c2-r-box);
   box-shadow: none;
 }
 html.c2.c2-keep:not(.gotham) .full-width-search-area > h2 {
@@ -425,7 +429,7 @@ html.c2.c2-keep:not(.gotham) .search-group #searchTerm {
   color: var(--c2-ink) !important;
   background-color: var(--c2-field) !important;
   border: 2px solid var(--c2-ink) !important;
-  border-radius: 0 !important;
+  border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
 }
 html.c2.c2-keep:not(.gotham) .search-group #searchTerm::placeholder { color: var(--c2-muted); }
@@ -442,7 +446,7 @@ html.c2.c2-keep:not(.gotham) .search-group #searchButton {
   background-color: var(--c2-ink) !important;
   color: var(--c2-on-ink) !important;
   border: 2px solid var(--c2-ink) !important;
-  border-radius: 0 !important;
+  border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -496,7 +500,7 @@ html.c2.c2-keep:not(.gotham) #landing_container { opacity: 1 !important; }
 html.c2.c2-keep:not(.gotham) #landing_container > div:first-child {
   background: transparent !important;
   border: 2px solid var(--c2-ink) !important;
-  border-radius: 0 !important;
+  border-radius: var(--c2-r-box) !important;
   font-family: var(--c2-serif);
 }
 html.c2.c2-keep:not(.gotham) #landing_container > div:first-child strong { font-family: var(--c2-head); letter-spacing: 0.03em; }
@@ -509,7 +513,7 @@ html.c2.c2-keep:not(.gotham) #landing_container > div:first-child a { color: var
 /* Atlasinator panel */
 html.c2.c2-keep:not(.gotham) .atlas-feature {
   border: 2px solid var(--c2-ink);
-  border-radius: 0;
+  border-radius: var(--c2-r-box);
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -528,7 +532,7 @@ html.c2.c2-keep:not(.gotham) .atlas-feature-tag {
   border-width: 2px;
   border-color: var(--c2-accent);
   color: var(--c2-accent);
-  border-radius: 0;
+  border-radius: 6px;
   font-family: var(--c2-head);
   font-weight: 800;
 }
@@ -542,7 +546,7 @@ html.c2.c2-keep:not(.gotham) .atlas-feature-btn:focus {
   text-transform: uppercase;
   color: var(--c2-ink);
   border: 2px solid var(--c2-ink);
-  border-radius: 0;
+  border-radius: var(--c2-r-ctl);
 }
 html.c2.c2-keep:not(.gotham) .atlas-feature-btn:hover {
   background: var(--c2-accent);
@@ -556,7 +560,7 @@ html.c2.c2-keep:not(.gotham) .landing-card {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: 2px solid var(--c2-ink);
-  border-radius: 0;
+  border-radius: var(--c2-r-box);
   box-shadow: none;
 }
 html.c2.c2-keep:not(.gotham) .landing-card:hover {
@@ -597,3 +601,6 @@ html.c2.c2-keep:not(.gotham) .thin-footer {
 }
 html.c2.c2-keep:not(.gotham) .thin-footer a { color: var(--c2-ink); }
 html.c2.c2-keep:not(.gotham) .thin-footer a:hover { color: var(--c2-accent); }
+
+/* The title goes back to the home page (all looks; the link is in ui.R). */
+html.c2:not(.gotham) .full-width-search-area > h2 a.home-link:hover { color: var(--c2-accent); }

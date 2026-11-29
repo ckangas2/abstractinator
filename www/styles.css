@@ -2636,3 +2636,8 @@ a.landing-card-link:focus-visible .landing-card {
   .atlas-feature-art { flex-basis: auto; width: 180px; }
   .atlas-feature-links { justify-content: center; }
 }
+
+/* The page title links home (app/ui.R); it should still look like the title. */
+.full-width-search-area > h2 a.home-link,
+.full-width-search-area > h2 a.home-link:hover,
+.full-width-search-area > h2 a.home-link:focus { color: inherit; text-decoration: none; }
