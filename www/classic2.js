@@ -2,8 +2,11 @@
    classic2.js -- "Classic v2", a hidden look while it is being tried out.
 
    Off unless the address says so, and never saved:
-     ?look=classic2         dark
-     ?look=classic2-light   light home page (results stay dark for now)
+     ?look=classic2         new layout (tools in a header), dark
+     ?look=classic2-light   the same, light home page
+     ?look=clean            today's layout, new style, dark
+     ?look=clean-light      the same, light home page
+   (Light covers the home page only; results stay dark for now.)
    Everyone else sees the site exactly as before.
 
    It puts class "c2" (and "c2-light") on <html>, which switches on
@@ -13,13 +16,14 @@
    ========================================================================== */
 (function () {
   "use strict";
-  var m = /[?&]look=(classic2(?:-light)?)(?:&|$)/.exec(window.location.search);
+  var m = /[?&]look=(classic2|clean)(-light)?(?:&|$)/.exec(window.location.search);
   if (!m) return;
 
   var root = document.documentElement;
   root.classList.remove("gotham");
   root.classList.add("c2");
-  if (m[1] === "classic2-light") root.classList.add("c2-light");
+  if (m[1] === "clean") root.classList.add("c2-keep");   // today's layout, new style
+  if (m[2]) root.classList.add("c2-light");
 
   // Header links: <a data-c2-open="card_dedup"> clicks the hidden card's
   // Shiny actionLink, so the explainer and its "Try it" button are the same.

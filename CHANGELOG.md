@@ -12,7 +12,8 @@ Development before v2.0.0 was untagged; see the git history for detail.
 - "Classic v2", a new look being tried out, hidden behind `?look=classic2`
   (dark) and `?look=classic2-light`: the four tools move into a header bar,
   the feature cards go, the Atlasinator keeps its panel, and there is no glow.
-  Visitors who don't use those addresses see no change. Its fonts (Archivo,
+  `?look=clean` and `?look=clean-light` keep today's layout and change only
+  the style. Visitors who don't use those addresses see no change. Its fonts (Archivo,
   Source Serif 4) are served from the site like Gotham's.
 
 ### Privacy
