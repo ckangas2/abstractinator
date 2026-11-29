@@ -14,8 +14,8 @@
    text, the mascot's colour as the accent. Design: claude.ai project, canvas
    "Abstractinator Instrument Panel", artboards "Classic v2 - light / dark".
 
-   Light applies to the home page only; once a search runs the page returns
-   to the dark scheme, because the results page is not restyled yet.
+   classic2-light applies to the home page only; once a search runs the page
+   returns to the dark scheme. clean-light covers every page and pop-up.
    ========================================================================== */
 
 @import url('fonts/classic2-fonts.css');
@@ -47,6 +47,18 @@ html.c2.c2-light:not(.gotham):has(#landing_container:not([style*="display: none"
   --c2-field: #ffffff;
   --c2-on-ink: #ffffff;
   --c2-accent: var(--accent-secondary);
+  color-scheme: light;
+}
+/* Clean-light is light on every page and in every pop-up, not only the
+   home page (classic2-light still is home page only). */
+html.c2.c2-keep.c2-light:not(.gotham) {
+  --c2-bg: #ffffff;
+  --c2-ink: #111111;
+  --c2-text: #333333;
+  --c2-muted: #555555;
+  --c2-rule: #d5d9db;
+  --c2-field: #ffffff;
+  --c2-on-ink: #ffffff;
   color-scheme: light;
 }
 
@@ -602,6 +614,578 @@ html.c2.c2-keep:not(.gotham) .thin-footer {
 }
 html.c2.c2-keep:not(.gotham) .thin-footer a { color: var(--c2-ink); }
 html.c2.c2-keep:not(.gotham) .thin-footer a:hover { color: var(--c2-accent); }
+
+/* --- Clean: the rest of the app ----------------------------------------------
+   Results, pop-ups, menus, notices and the loading screen, in the same style
+   as the home page. Colours that need the mascot's theme are set on body,
+   where its theme class is (on <html> they always came out narwhal). */
+html.c2.c2-keep:not(.gotham) body {
+  --c2-accent: var(--accent-primary);
+  --c2-on-accent: #000000;
+  --c2-warn: #f0a14a;
+  --c2-bad: #ff8a80;
+  --c2-good: #5bbf7a;
+  /* styles.css draws every glow from these; the theme class sets them again */
+  --glow-color: transparent;
+  --glow-medium: transparent;
+  --glow-subtle: transparent;
+}
+html.c2.c2-keep.c2-light:not(.gotham) body {
+  /* darker than the theme's own for text on white (narwhal: 5:1) */
+  --c2-accent: color-mix(in srgb, var(--accent-secondary) 88%, #000000);
+  --c2-on-accent: #ffffff;
+  --c2-warn: #9a4f00;
+  --c2-bad: #b3261e;
+  --c2-good: #1e7a3c;
+}
+html.c2.c2-keep.c2-light:not(.gotham) body:is(.theme-dino, .theme-frog) { --c2-accent: var(--accent-secondary); }
+
+/* Hover fills on the home page: text that reads on the accent in both schemes */
+html.c2.c2-keep:not(.gotham) .search-group #searchButton:hover,
+html.c2.c2-keep:not(.gotham) .btn.ql-chip:hover,
+html.c2.c2-keep:not(.gotham) .btn.ql-chip:focus-visible { color: var(--c2-on-accent) !important; }
+html.c2.c2-keep:not(.gotham) .atlas-feature-btn:hover { color: var(--c2-on-accent); }
+/* The version in the footer was muted twice (colour and half opacity) */
+html.c2.c2-keep:not(.gotham) .thin-footer > span[style*="opacity"] { opacity: 1 !important; }
+/* Card icons: the mascot's own colour is too pale on white */
+html.c2.c2-keep.c2-light:not(.gotham) .landing-card [style*="color: var(--accent-primary)"] { color: var(--c2-accent) !important; }
+
+html.c2.c2-keep:not(.gotham) ::selection { background: var(--c2-accent); color: var(--c2-on-accent); }
+html.c2.c2-keep:not(.gotham) ::placeholder { color: var(--c2-muted) !important; opacity: 1; }
+html.c2.c2-keep:not(.gotham) * { scrollbar-color: var(--c2-rule) transparent; }
+
+/* Headings and labels */
+html.c2.c2-keep:not(.gotham) :is(h1, h2, h3, h4, h5) {
+  font-family: var(--c2-head) !important;
+  color: var(--c2-ink) !important;
+  text-shadow: none;
+}
+html.c2.c2-keep:not(.gotham) .control-label {
+  font-family: var(--c2-head) !important;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c2-ink) !important;
+}
+
+/* Fields: text, number, password, dropdowns, dates, table filters */
+html.c2.c2-keep:not(.gotham) .form-control,
+html.c2.c2-keep:not(.gotham) .selectize-input,
+html.c2.c2-keep:not(.gotham) .bootstrap-select > .dropdown-toggle,
+html.c2.c2-keep:not(.gotham) .shiny-date-range-input .input-daterange,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_filter input,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_length select {
+  font-family: var(--c2-serif) !important;
+  color: var(--c2-ink) !important;
+  background-color: var(--c2-field) !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-radius: var(--c2-r-ctl) !important;
+  box-shadow: none !important;
+}
+html.c2.c2-keep:not(.gotham) .form-control:focus,
+html.c2.c2-keep:not(.gotham) .selectize-input.focus,
+html.c2.c2-keep:not(.gotham) .bootstrap-select > .dropdown-toggle:focus,
+html.c2.c2-keep:not(.gotham) .shiny-date-range-input .input-daterange:focus-within,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_filter input:focus,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_length select:focus {
+  background-color: var(--c2-field) !important;
+  border-color: var(--c2-ink) !important;
+  box-shadow: none !important;
+  outline: 2px solid var(--c2-accent) !important;
+  outline-offset: 2px;
+}
+/* No arrow on the page-length select: it sat on the number (dark arrow, so it
+   never showed on the dark page either) */
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_length select { background-image: none !important; }
+html.c2.c2-keep:not(.gotham) .bootstrap-select > .dropdown-toggle:hover { border-color: var(--c2-accent) !important; color: var(--c2-ink) !important; }
+/* The wrappers inside those fields stay unruled */
+html.c2.c2-keep:not(.gotham) .bootstrap-select.form-control,
+html.c2.c2-keep:not(.gotham) .shiny-date-range-input .input-daterange input.form-control {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+}
+html.c2.c2-keep:not(.gotham) .shiny-date-range-input .input-daterange .input-group-text,
+html.c2.c2-keep:not(.gotham) .shiny-date-range-input .input-daterange .input-group-addon {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--c2-muted) !important;
+  font-family: var(--c2-head);
+}
+html.c2.c2-keep:not(.gotham) .selectize-input .item,
+html.c2.c2-keep:not(.gotham) .selectize-input > input { color: var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .selectize-control.multi .selectize-input > div {
+  background: var(--c2-ink) !important;
+  color: var(--c2-on-ink) !important;
+}
+
+/* Open menus: selects, pickers, the date picker */
+html.c2.c2-keep:not(.gotham) .selectize-dropdown,
+html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-menu:not(.inner),
+html.c2.c2-keep:not(.gotham) .datepicker.dropdown-menu {
+  background: var(--c2-bg) !important;
+  color: var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-radius: var(--c2-r-ctl) !important;
+  box-shadow: none !important;
+}
+html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-menu.inner { background: transparent !important; border: 0 !important; }
+html.c2.c2-keep:not(.gotham) .selectize-dropdown .option,
+html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-item,
+html.c2.c2-keep:not(.gotham) .datepicker table tr td,
+html.c2.c2-keep:not(.gotham) .datepicker table tr th { color: var(--c2-ink) !important; font-family: var(--c2-serif); }
+html.c2.c2-keep:not(.gotham) .selectize-dropdown .active,
+html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-item:hover,
+html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-item:focus,
+html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-item.active,
+html.c2.c2-keep:not(.gotham) .datepicker table tr td.active,
+html.c2.c2-keep:not(.gotham) .datepicker table tr td span.active {
+  background: var(--c2-ink) !important;
+  color: var(--c2-on-ink) !important;
+}
+html.c2.c2-keep:not(.gotham) .datepicker table tr td.old,
+html.c2.c2-keep:not(.gotham) .datepicker table tr td.new { color: var(--c2-muted) !important; }
+
+/* Buttons: ruled, square-ish; the accent on hover */
+html.c2.c2-keep:not(.gotham) .modal-footer .btn:not(.ql-chip),
+html.c2.c2-keep:not(.gotham) .modal-body .btn-outline-light,
+html.c2.c2-keep:not(.gotham) .bs-actionsbox .btn,
+html.c2.c2-keep:not(.gotham) #openDownloadOptions,
+html.c2.c2-keep:not(.gotham) #applyFont,
+html.c2.c2-keep:not(.gotham) .add-to-reading-list-inline,
+html.c2.c2-keep:not(.gotham) .remove-from-list-btn {
+  font-family: var(--c2-head) !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c2-ink) !important;
+  background: transparent !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-radius: var(--c2-r-ctl) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html.c2.c2-keep:not(.gotham) .modal-footer .btn:not(.ql-chip),
+html.c2.c2-keep:not(.gotham) .modal-body .btn-outline-light,
+html.c2.c2-keep:not(.gotham) .bs-actionsbox .btn,
+html.c2.c2-keep:not(.gotham) #openDownloadOptions,
+html.c2.c2-keep:not(.gotham) #applyFont { font-size: 12px; }
+/* Filled: the main action in a pop-up, and a result already in the list */
+html.c2.c2-keep:not(.gotham) .btn.settings-save,
+html.c2.c2-keep:not(.gotham) #submit_feedback_btn,
+html.c2.c2-keep:not(.gotham) .add-to-reading-list-inline.btn-success,
+html.c2.c2-keep:not(.gotham) .add-to-reading-list-inline.added-to-reading-list {
+  font-family: var(--c2-head) !important;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--c2-ink) !important;
+  color: var(--c2-on-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-radius: var(--c2-r-ctl) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html.c2.c2-keep:not(.gotham) .modal-footer .btn:not(.ql-chip):hover,
+html.c2.c2-keep:not(.gotham) .modal-body .btn-outline-light:hover,
+html.c2.c2-keep:not(.gotham) .bs-actionsbox .btn:hover,
+html.c2.c2-keep:not(.gotham) #openDownloadOptions:hover,
+html.c2.c2-keep:not(.gotham) #applyFont:hover,
+html.c2.c2-keep:not(.gotham) .add-to-reading-list-inline:hover,
+html.c2.c2-keep:not(.gotham) .remove-from-list-btn:hover,
+html.c2.c2-keep:not(.gotham) .btn.settings-save:hover,
+html.c2.c2-keep:not(.gotham) #submit_feedback_btn:hover,
+html.c2.c2-keep:not(.gotham) :is(.modal-footer .btn, #openDownloadOptions, #applyFont, .add-to-reading-list-inline, .remove-from-list-btn, .settings-save, #submit_feedback_btn):focus-visible {
+  background: var(--c2-accent) !important;
+  border-color: var(--c2-accent) !important;
+  color: var(--c2-on-accent) !important;
+}
+
+/* Pills stay pills: tabs, choices, filters, download links */
+html.c2.c2-keep:not(.gotham) ul#main_app_tabs.nav-pills .nav-link,
+html.c2.c2-keep:not(.gotham) #settings_tabs.nav-pills .nav-link,
+html.c2.c2-keep:not(.gotham) #look_selector .btn,
+html.c2.c2-keep:not(.gotham) #theme_selector .btn,
+html.c2.c2-keep:not(.gotham) #season_selector .btn,
+html.c2.c2-keep:not(.gotham) .pool-switch .btn,
+html.c2.c2-keep:not(.gotham) #btn_cell_known,
+html.c2.c2-keep:not(.gotham) #btn_virus_known,
+html.c2.c2-keep:not(.gotham) .source-chip,
+html.c2.c2-keep:not(.gotham) .modal-content a.btn-download-pill {
+  font-family: var(--c2-head) !important;
+  font-weight: 700;
+  color: var(--c2-ink) !important;
+  background: transparent !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html.c2.c2-keep:not(.gotham) ul#main_app_tabs.nav-pills .nav-link.active,
+html.c2.c2-keep:not(.gotham) #settings_tabs.nav-pills .nav-link.active,
+html.c2.c2-keep:not(.gotham) #look_selector .btn.active,
+html.c2.c2-keep:not(.gotham) #theme_selector .btn.active,
+html.c2.c2-keep:not(.gotham) #season_selector .btn.active,
+html.c2.c2-keep:not(.gotham) .pool-switch .btn.active,
+html.c2.c2-keep:not(.gotham) .source-chip.is-active {
+  background: var(--c2-ink) !important;
+  border-color: var(--c2-ink) !important;
+  color: var(--c2-on-ink) !important;
+  box-shadow: none !important;
+}
+html.c2.c2-keep:not(.gotham) ul#main_app_tabs.nav-pills .nav-link:not(.active):hover,
+html.c2.c2-keep:not(.gotham) #settings_tabs.nav-pills .nav-link:not(.active):hover,
+html.c2.c2-keep:not(.gotham) #look_selector .btn:not(.active):hover,
+html.c2.c2-keep:not(.gotham) #theme_selector .btn:not(.active):hover,
+html.c2.c2-keep:not(.gotham) #season_selector .btn:not(.active):hover,
+html.c2.c2-keep:not(.gotham) .pool-switch .btn:not(.active):hover,
+html.c2.c2-keep:not(.gotham) #btn_cell_known:hover,
+html.c2.c2-keep:not(.gotham) #btn_virus_known:hover,
+html.c2.c2-keep:not(.gotham) .source-chip:not(.is-active):hover,
+html.c2.c2-keep:not(.gotham) .source-chip:not(.is-active):focus-visible,
+html.c2.c2-keep:not(.gotham) .modal-content a.btn-download-pill:hover,
+html.c2.c2-keep:not(.gotham) .modal-content a.btn-download-pill:focus {
+  background: var(--c2-accent) !important;
+  border-color: var(--c2-accent) !important;
+  color: var(--c2-on-accent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html.c2.c2-keep:not(.gotham) .source-chip-count { background: var(--c2-rule); color: var(--c2-ink); }
+html.c2.c2-keep:not(.gotham) .source-chip.is-active .source-chip-count { background: var(--c2-bg); color: var(--c2-ink); }
+
+/* Tabs in pop-ups (help) */
+html.c2.c2-keep:not(.gotham) .nav-tabs { border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .nav-tabs .nav-link {
+  font-family: var(--c2-head);
+  font-weight: 700;
+  color: var(--c2-muted);
+  background: transparent;
+  border-color: transparent;
+  border-radius: var(--c2-r-ctl) var(--c2-r-ctl) 0 0;
+}
+html.c2.c2-keep:not(.gotham) .nav-tabs .nav-link:hover { color: var(--c2-accent); border-color: transparent; }
+html.c2.c2-keep:not(.gotham) .nav-tabs .nav-link.active {
+  color: var(--c2-ink);
+  background: var(--c2-bg);
+  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border-bottom-color: var(--c2-bg);
+}
+
+/* --- Results page ---------------------------------------------------------- */
+html.c2.c2-keep:not(.gotham) ul#main_app_tabs.nav-pills {
+  background: transparent;
+  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border-radius: var(--c2-r-box);
+}
+html.c2.c2-keep:not(.gotham) .search-feedback { color: var(--c2-ink); font-family: var(--c2-head); }
+html.c2.c2-keep:not(.gotham) .plot-caveat,
+html.c2.c2-keep:not(.gotham) .source-coverage { color: var(--c2-muted); font-family: var(--c2-serif); }
+html.c2.c2-keep:not(.gotham) .landscape-tab .plot-caveat a { color: var(--c2-accent); }
+html.c2.c2-keep:not(.gotham) .source-coverage-warning,
+html.c2.c2-keep:not(.gotham) .dedup-warning {
+  background: transparent;
+  border: var(--c2-line, 1px) solid var(--c2-warn);
+  border-radius: var(--c2-r-ctl);
+  color: var(--c2-text);
+}
+html.c2.c2-keep:not(.gotham) .empty-state {
+  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border-radius: var(--c2-r-box);
+  color: var(--c2-text);
+  font-family: var(--c2-serif);
+}
+html.c2.c2-keep:not(.gotham) .empty-state h5 { font-weight: 800; }
+
+/* Tables: each row a ruled card */
+html.c2.c2-keep:not(.gotham) div.datatables { color: var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) table.dataTable { color: var(--c2-ink) !important; font-family: var(--c2-serif) !important; }
+html.c2.c2-keep:not(.gotham) table.dataTable thead th,
+html.c2.c2-keep:not(.gotham) table.dataTable thead td {
+  font-family: var(--c2-head) !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--c2-muted) !important;
+  background-color: var(--c2-bg) !important;
+  border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important;
+}
+html.c2.c2-keep:not(.gotham) table.dataTable tbody tr,
+html.c2.c2-keep:not(.gotham) table.dataTable tbody tr:hover,
+html.c2.c2-keep:not(.gotham) table.dataTable tbody tr.selected {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td {
+  color: var(--c2-text) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-top: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important;
+}
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td:first-child {
+  border-left: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-top-left-radius: var(--c2-r-box);
+  border-bottom-left-radius: var(--c2-r-box);
+}
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td:last-child {
+  border-right: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-top-right-radius: var(--c2-r-box);
+  border-bottom-right-radius: var(--c2-r-box);
+}
+html.c2.c2-keep:not(.gotham) table.dataTable tbody tr:hover td,
+html.c2.c2-keep:not(.gotham) table.dataTable tbody tr.selected td { border-color: var(--c2-accent) !important; }
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td a { color: var(--c2-ink) !important; font-family: var(--c2-head); font-weight: 700; }
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td a:hover { color: var(--c2-accent) !important; }
+html.c2.c2-keep:not(.gotham) .author-expand-trigger { color: var(--c2-text) !important; text-decoration-color: var(--c2-muted); }
+html.c2.c2-keep:not(.gotham) .author-expand-trigger:hover { color: var(--c2-accent) !important; }
+html.c2.c2-keep:not(.gotham) .affiliation-details { color: var(--c2-muted); }
+/* "No abstract provided by ...": muted rather than faded, so it stays readable */
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td span[style*="opacity:0.45"] { opacity: 1 !important; color: var(--c2-muted); }
+
+/* Source badges beside a title keep their colours; darker ones on white */
+html.c2.c2-keep:not(.gotham) .title-container > span[style*="border-radius: 4px"] {
+  font-family: var(--c2-head);
+  letter-spacing: 0.06em;
+  border-width: var(--c2-line, 1px) !important;
+  border-radius: 6px !important;
+}
+html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#ffab40"] { color: #9a4f00 !important; border-color: #9a4f00 !important; }
+html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#ff5252"] { color: #b3261e !important; border-color: #b3261e !important; }
+html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#4da6ff"] { color: #0b5cad !important; border-color: #0b5cad !important; }
+html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#4caf50"] { color: #1e7a3c !important; border-color: #1e7a3c !important; }
+html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#00bfa5"] { color: #00695c !important; border-color: #00695c !important; }
+html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#b388ff"] { color: #6a3fb5 !important; border-color: #6a3fb5 !important; }
+/* Registry programs: chips beside titles, cards in the Therapinator */
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td a.program-chip,
+html.c2.c2-keep:not(.gotham) a.program-chip {
+  color: var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border-radius: 6px;
+  font-family: var(--c2-head);
+}
+html.c2.c2-keep:not(.gotham) table.dataTable tbody td a.program-chip:hover,
+html.c2.c2-keep:not(.gotham) a.program-chip:hover { color: var(--c2-accent) !important; border-color: var(--c2-accent); background: transparent; }
+html.c2.c2-keep:not(.gotham) .program-card { border: var(--c2-line, 1px) solid var(--c2-ink); border-radius: var(--c2-r-box); }
+html.c2.c2-keep:not(.gotham) .program-card:hover,
+html.c2.c2-keep:not(.gotham) .program-card:focus { border-color: var(--c2-accent); background: transparent; }
+html.c2.c2-keep:not(.gotham) .program-card .pc-name { color: var(--c2-ink); font-family: var(--c2-head); }
+html.c2.c2-keep:not(.gotham) .program-card .pc-meta { color: var(--c2-muted); opacity: 1; }
+
+/* Table toolbar, count and pages */
+html.c2.c2-keep:not(.gotham) .dataTables_length label,
+html.c2.c2-keep:not(.gotham) .dataTables_info {
+  font-family: var(--c2-head);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c2-muted) !important;
+}
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate a.paginate_button,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-link {
+  font-family: var(--c2-head) !important;
+  font-weight: 700;
+  color: var(--c2-ink) !important;
+  background: transparent !important;
+  border: var(--c2-line, 1px) solid transparent !important;
+  border-radius: var(--c2-r-ctl) !important;
+  box-shadow: none !important;
+}
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate a.paginate_button:hover,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-link:hover { border-color: var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate a.paginate_button.current,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
+  background: var(--c2-ink) !important;
+  border-color: var(--c2-ink) !important;
+  color: var(--c2-on-ink) !important;
+}
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate a.paginate_button.disabled,
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-item.disabled .page-link {
+  color: var(--c2-muted) !important;
+  border-color: transparent !important;
+}
+html.c2.c2-keep:not(.gotham) div.dataTables_processing {
+  background: var(--c2-bg) !important;
+  color: var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-radius: var(--c2-r-ctl) !important;
+  box-shadow: none !important;
+}
+@media (max-width: 640px) {
+  /* Results become cards on phones (styles.css): the rule goes on the row */
+  html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody tr { border: var(--c2-line, 1px) solid var(--c2-ink); border-radius: var(--c2-r-box); }
+  html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody tr:hover { border-color: var(--c2-accent); }
+  html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody td { border: 0 !important; }
+  html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody td:nth-child(4) { color: var(--c2-muted) !important; }
+}
+
+/* Deduplicatinator report */
+html.c2.c2-keep:not(.gotham) .dedup-lead { color: var(--c2-text); font-family: var(--c2-serif); }
+html.c2.c2-keep:not(.gotham) .dedup-when,
+html.c2.c2-keep:not(.gotham) .dedup-table .muted,
+html.c2.c2-keep:not(.gotham) .sub-label,
+html.c2.c2-keep:not(.gotham) .flow-arrow { color: var(--c2-muted); }
+html.c2.c2-keep:not(.gotham) .dedup-panel h5 {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+html.c2.c2-keep:not(.gotham) .dedup-flow { border-bottom: var(--c2-line, 1px) solid var(--c2-ink); }
+html.c2.c2-keep:not(.gotham) .flow-value { color: var(--c2-accent); font-family: var(--c2-head); font-weight: 900; }
+html.c2.c2-keep:not(.gotham) .flow-label { color: var(--c2-text); font-family: var(--c2-head); font-weight: 700; }
+html.c2.c2-keep:not(.gotham) .dedup-table th {
+  font-family: var(--c2-head);
+  font-weight: 800;
+  color: var(--c2-muted);
+  border-bottom: var(--c2-line, 1px) solid var(--c2-ink);
+}
+html.c2.c2-keep:not(.gotham) .dedup-table td { color: var(--c2-ink); border-bottom-color: var(--c2-rule); font-family: var(--c2-serif); }
+html.c2.c2-keep:not(.gotham) .dedup-table td.db { font-family: var(--c2-head); font-weight: 700; }
+html.c2.c2-keep:not(.gotham) .dedup-table tr.sub td { color: var(--c2-text); }
+html.c2.c2-keep:not(.gotham) .phase-n { color: var(--c2-ink); }
+html.c2.c2-keep:not(.gotham) .status-dot { background: var(--c2-good); }
+html.c2.c2-keep:not(.gotham) .status.partial .status-dot { background: var(--c2-warn); }
+html.c2.c2-keep:not(.gotham) .status.failed .status-dot { background: var(--c2-bad); }
+html.c2.c2-keep:not(.gotham) .status.failed { color: var(--c2-bad); }
+html.c2.c2-keep:not(.gotham) .dedup-merges > summary { color: var(--c2-ink); font-family: var(--c2-head); font-weight: 700; }
+
+/* Plotinator: the chart takes the page's colours (plotly sets them inline) */
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput {
+  border-radius: var(--c2-r-box);
+  outline: var(--c2-line, 1px) solid var(--c2-ink);
+  outline-offset: calc(-1 * var(--c2-line, 1px));
+  overflow: hidden;
+}
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .main-svg { background: transparent !important; }
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .bglayer rect.bg { fill: var(--c2-field) !important; }
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .legend rect.bg { fill: transparent !important; }
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput :is(.xtick, .ytick) text,
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput :is(.gtitle, .legendtext, .legendtitletext),
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput :is(.g-xtitle, .g-ytitle) text { fill: var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput :is(.gridlayer, .zerolinelayer) path,
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .scatterlayer .js-line { stroke: var(--c2-rule) !important; }
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .modebar-group { background-color: transparent !important; }
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .modebar-btn .icon path { fill: var(--c2-muted) !important; }
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .modebar-btn:hover .icon path,
+html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .modebar-btn.active .icon path { fill: var(--c2-accent) !important; }
+
+/* --- Pop-ups ----------------------------------------------------------------- */
+html.c2.c2-keep:not(.gotham) .modal-content {
+  background: var(--c2-bg) !important;
+  color: var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-radius: var(--c2-r-box) !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.c2.c2-keep:not(.gotham) .modal-header { border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .modal-footer { border-top: var(--c2-line, 1px) solid var(--c2-rule) !important; }
+html.c2.c2-keep:not(.gotham) .modal-title { font-weight: 900; color: var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .modal-body { color: var(--c2-text) !important; font-family: var(--c2-serif); }
+html.c2.c2-keep:not(.gotham) .modal-body :is(strong, b, em) { color: var(--c2-ink); }
+html.c2.c2-keep:not(.gotham) .modal-body a:not(.btn):not(.nav-link) { color: var(--c2-accent); }
+html.c2.c2-keep:not(.gotham) .modal-content hr { border-color: var(--c2-rule) !important; opacity: 1; }
+html.c2.c2-keep:not(.gotham) .modal-content code { color: var(--c2-ink); }
+html.c2.c2-keep:not(.gotham) #bibtex_citation { font-family: monospace !important; }
+html.c2.c2-keep:not(.gotham) .modal-content :is(.help-block, .form-text) { color: var(--c2-muted); }
+/* Colours the server code writes inline, for the dark page only */
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: #fff"],
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: #eee"],
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: #ddd"] { color: var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: #ccc"] { color: var(--c2-text) !important; }
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: #aaa"],
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: #888"],
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: #666"] { color: var(--c2-muted) !important; }
+html.c2.c2-keep:not(.gotham) .modal-content [style*="color: var(--accent-primary)"] { color: var(--c2-accent) !important; }
+html.c2.c2-keep:not(.gotham) .modal-content [style*="border-bottom: 1px solid #444"] { border-bottom-color: var(--c2-rule) !important; }
+html.c2.c2-keep:not(.gotham) .modal-content [style*="border-bottom: 2px solid var(--accent-primary)"] {
+  border-bottom: var(--c2-line, 1px) solid var(--c2-accent) !important;
+}
+html.c2.c2-keep:not(.gotham) .modal-content [style*="background: rgba(0,0,0,0.4)"],
+html.c2.c2-keep:not(.gotham) .modal-content [style*="background: #2c3e50"] {
+  background: var(--c2-field) !important;
+  border: var(--c2-line, 1px) solid var(--c2-rule);
+  border-radius: var(--c2-r-ctl) !important;
+}
+
+/* Settings */
+html.c2.c2-keep:not(.gotham) .settings-modal .settings-lead { color: var(--c2-muted); font-family: var(--c2-serif); }
+html.c2.c2-keep:not(.gotham) .settings-modal .settings-section {
+  font-family: var(--c2-head) !important;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--c2-ink) !important;
+}
+html.c2.c2-keep:not(.gotham) .settings-modal .source-status-list {
+  background: transparent;
+  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border-radius: var(--c2-r-box);
+}
+html.c2.c2-keep:not(.gotham) .settings-modal .source-status {
+  color: var(--c2-ink);
+  border-bottom-color: var(--c2-rule);
+  font-family: var(--c2-head);
+  font-weight: 700;
+}
+html.c2.c2-keep:not(.gotham) .settings-modal .status-pill {
+  color: var(--c2-good);
+  background: transparent;
+  border: var(--c2-line, 1px) solid currentColor;
+  font-family: var(--c2-head);
+  font-weight: 700;
+}
+html.c2.c2-keep:not(.gotham) .settings-modal .settings-note {
+  background: transparent;
+  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border-radius: var(--c2-r-box);
+}
+html.c2.c2-keep:not(.gotham) .settings-modal .settings-note p { color: var(--c2-text); font-family: var(--c2-serif); }
+html.c2.c2-keep:not(.gotham) .settings-modal .settings-note p:first-child,
+html.c2.c2-keep:not(.gotham) .settings-modal .settings-note p:first-child strong { color: var(--c2-accent); }
+html.c2.c2-keep:not(.gotham) .settings-modal hr { border-color: var(--c2-rule); }
+
+/* --- Loading screen: a plain scrim and a ruled card, no blur or bloom ------ */
+html.c2.c2-keep:not(.gotham) .loading-overlay {
+  background-color: color-mix(in srgb, var(--c2-bg) 88%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.c2.c2-keep:not(.gotham) .loading-icon-container {
+  padding: 20px;
+  background: var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border-radius: var(--c2-r-box);
+}
+html.c2.c2-keep:not(.gotham) .loading-icon-container::before,
+html.c2.c2-keep:not(.gotham) .loading-icon-container::after { content: none; }
+html.c2.c2-keep:not(.gotham) #loadingMessage {
+  color: var(--c2-on-ink) !important;
+  font-family: var(--c2-head);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* The frames are black line art: on white in light, not on black ink */
+html.c2.c2-keep.c2-light:not(.gotham) .loading-icon-container { background: var(--c2-bg); }
+html.c2.c2-keep.c2-light:not(.gotham) #loadingMessage { color: var(--c2-ink) !important; }
+
+/* --- Notifications ------------------------------------------------------------ */
+html.c2.c2-keep:not(.gotham) .shiny-notification {
+  background-color: var(--c2-bg) !important;
+  color: var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-radius: var(--c2-r-box) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  font-family: var(--c2-serif);
+}
+html.c2.c2-keep:not(.gotham) .shiny-notification-message { border-color: var(--c2-accent) !important; }
+html.c2.c2-keep:not(.gotham) .shiny-notification-warning { border-color: var(--c2-warn) !important; }
+html.c2.c2-keep:not(.gotham) .shiny-notification-error { border-color: var(--c2-bad) !important; }
+html.c2.c2-keep:not(.gotham) .shiny-notification-close { color: var(--c2-muted) !important; opacity: 1; }
+html.c2.c2-keep:not(.gotham) .shiny-notification-close:hover { color: var(--c2-ink) !important; }
 
 /* The title goes back to the home page (all looks; the link is in ui.R). */
 html.c2:not(.gotham) .full-width-search-area > h2 a.home-link:hover { color: var(--c2-accent); }

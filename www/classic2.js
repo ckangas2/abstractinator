@@ -6,7 +6,7 @@
      ?look=classic2-light   the same, light home page
      ?look=clean            today's layout, new style, dark
      ?look=clean-light      the same, light home page
-   (Light covers the home page only; results stay dark for now.)
+   (classic2-light covers the home page only; clean-light covers it all.)
    Everyone else sees the site exactly as before.
 
    It puts class "c2" (and "c2-light") on <html>, which switches on
