@@ -400,12 +400,16 @@ html.c2.c2-keep:not(.gotham) {
   --c2-r-box: 16px;   /* boxes: search card, note, Atlasinator, cards */
   --c2-r-ctl: 10px;   /* search field and button, Atlasinator links */
   --c2-line: 1px;     /* every ruled line and outline */
+  /* Lines and filled buttons a step softer than the text in dark, so the
+     boxes don't compete with the words. Light uses full ink (below). */
+  --c2-stroke: color-mix(in srgb, var(--c2-ink) 50%, var(--c2-bg));
+  --c2-fill: color-mix(in srgb, var(--c2-ink) 82%, var(--c2-bg));
 }
 html.c2.c2-keep:not(.gotham) .hamburger-btn {
   background: transparent !important;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: var(--c2-line) solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-stroke) !important;
   color: var(--c2-ink) !important;
   box-shadow: none !important;
 }
@@ -416,7 +420,7 @@ html.c2.c2-keep:not(.gotham) .full-width-search-area {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: var(--c2-line) solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-stroke);
   border-radius: var(--c2-r-box);
   box-shadow: none;
 }
@@ -441,7 +445,7 @@ html.c2.c2-keep:not(.gotham) .search-group #searchTerm {
   font-size: 18px;
   color: var(--c2-ink) !important;
   background-color: var(--c2-field) !important;
-  border: var(--c2-line) solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
 }
@@ -456,9 +460,9 @@ html.c2.c2-keep:not(.gotham) .search-group #searchButton {
   font-size: 15px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  background-color: var(--c2-ink) !important;
+  background-color: var(--c2-fill) !important;
   color: var(--c2-on-ink) !important;
-  border: var(--c2-line) solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
   transform: none !important;
@@ -496,7 +500,7 @@ html.c2.c2-keep:not(.gotham) .btn.ql-chip {
   font-size: 14px !important;
   font-weight: 700;
   color: var(--c2-ink) !important;
-  border: var(--c2-line) solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-stroke) !important;
   box-shadow: none !important;
 }
 html.c2.c2-keep:not(.gotham) .btn.ql-chip:hover,
@@ -512,7 +516,7 @@ html.c2.c2-keep:not(.gotham) #landing_container { opacity: 1 !important; }
 /* Search-time / API-key note */
 html.c2.c2-keep:not(.gotham) #landing_container > div:first-child {
   background: transparent !important;
-  border: var(--c2-line) solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-box) !important;
   font-family: var(--c2-serif);
 }
@@ -525,7 +529,7 @@ html.c2.c2-keep:not(.gotham) #landing_container > div:first-child a { color: var
 
 /* Atlasinator panel */
 html.c2.c2-keep:not(.gotham) .atlas-feature {
-  border: var(--c2-line) solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-stroke);
   border-radius: var(--c2-r-box);
   background: transparent;
   backdrop-filter: none;
@@ -558,7 +562,7 @@ html.c2.c2-keep:not(.gotham) .atlas-feature-btn:focus {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--c2-ink);
-  border: var(--c2-line) solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-stroke);
   border-radius: var(--c2-r-ctl);
 }
 html.c2.c2-keep:not(.gotham) .atlas-feature-btn:hover {
@@ -572,7 +576,7 @@ html.c2.c2-keep:not(.gotham) .landing-card {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: var(--c2-line) solid var(--c2-ink);
+  border: var(--c2-line) solid var(--c2-stroke);
   border-radius: var(--c2-r-box);
   box-shadow: none;
 }
@@ -595,7 +599,7 @@ html.c2.c2-keep:not(.gotham) .landing-card p { font-family: var(--c2-serif); col
 html.c2.c2-keep:not(.gotham) #landing_container > div[style*="margin-top: 30px"] { color: var(--c2-muted) !important; }
 html.c2.c2-keep:not(.gotham) #landing_container > div[style*="margin-top: 30px"] a { color: var(--c2-text) !important; }
 html.c2.c2-keep:not(.gotham) #landing_container .btn-outline-secondary {
-  border: var(--c2-line) solid var(--c2-ink) !important;
+  border: var(--c2-line) solid var(--c2-stroke) !important;
   color: var(--c2-ink) !important;
   font-family: var(--c2-head);
   font-weight: 700;
@@ -604,7 +608,7 @@ html.c2.c2-keep:not(.gotham) #landing_container .btn-outline-secondary {
 /* Footer */
 html.c2.c2-keep:not(.gotham) .thin-footer {
   background-color: var(--c2-bg);
-  border-top: var(--c2-line) solid var(--c2-ink);
+  border-top: var(--c2-line) solid var(--c2-stroke);
   color: var(--c2-muted);
   font-family: var(--c2-head);
   font-weight: 700;
@@ -679,7 +683,7 @@ html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_length select {
   font-family: var(--c2-serif) !important;
   color: var(--c2-ink) !important;
   background-color: var(--c2-field) !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
 }
@@ -690,7 +694,7 @@ html.c2.c2-keep:not(.gotham) .shiny-date-range-input .input-daterange:focus-with
 html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_filter input:focus,
 html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_length select:focus {
   background-color: var(--c2-field) !important;
-  border-color: var(--c2-ink) !important;
+  border-color: var(--c2-stroke) !important;
   box-shadow: none !important;
   outline: 2px solid var(--c2-accent) !important;
   outline-offset: 2px;
@@ -717,7 +721,7 @@ html.c2.c2-keep:not(.gotham) .shiny-date-range-input .input-daterange .input-gro
 html.c2.c2-keep:not(.gotham) .selectize-input .item,
 html.c2.c2-keep:not(.gotham) .selectize-input > input { color: var(--c2-ink) !important; }
 html.c2.c2-keep:not(.gotham) .selectize-control.multi .selectize-input > div {
-  background: var(--c2-ink) !important;
+  background: var(--c2-fill) !important;
   color: var(--c2-on-ink) !important;
 }
 
@@ -727,7 +731,7 @@ html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-menu:not(.inner),
 html.c2.c2-keep:not(.gotham) .datepicker.dropdown-menu {
   background: var(--c2-bg) !important;
   color: var(--c2-ink) !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
 }
@@ -742,7 +746,7 @@ html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-item:focus,
 html.c2.c2-keep:not(.gotham) .bootstrap-select .dropdown-item.active,
 html.c2.c2-keep:not(.gotham) .datepicker table tr td.active,
 html.c2.c2-keep:not(.gotham) .datepicker table tr td span.active {
-  background: var(--c2-ink) !important;
+  background: var(--c2-fill) !important;
   color: var(--c2-on-ink) !important;
 }
 html.c2.c2-keep:not(.gotham) .datepicker table tr td.old,
@@ -762,7 +766,7 @@ html.c2.c2-keep:not(.gotham) .remove-from-list-btn {
   text-transform: uppercase;
   color: var(--c2-ink) !important;
   background: transparent !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
   transform: none !important;
@@ -781,9 +785,9 @@ html.c2.c2-keep:not(.gotham) .add-to-reading-list-inline.added-to-reading-list {
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  background: var(--c2-ink) !important;
+  background: var(--c2-fill) !important;
   color: var(--c2-on-ink) !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
   transform: none !important;
@@ -818,7 +822,7 @@ html.c2.c2-keep:not(.gotham) .modal-content a.btn-download-pill {
   font-weight: 700;
   color: var(--c2-ink) !important;
   background: transparent !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -829,8 +833,8 @@ html.c2.c2-keep:not(.gotham) #theme_selector .btn.active,
 html.c2.c2-keep:not(.gotham) #season_selector .btn.active,
 html.c2.c2-keep:not(.gotham) .pool-switch .btn.active,
 html.c2.c2-keep:not(.gotham) .source-chip.is-active {
-  background: var(--c2-ink) !important;
-  border-color: var(--c2-ink) !important;
+  background: var(--c2-fill) !important;
+  border-color: var(--c2-stroke) !important;
   color: var(--c2-on-ink) !important;
   box-shadow: none !important;
 }
@@ -856,7 +860,7 @@ html.c2.c2-keep:not(.gotham) .source-chip-count { background: var(--c2-rule); co
 html.c2.c2-keep:not(.gotham) .source-chip.is-active .source-chip-count { background: var(--c2-bg); color: var(--c2-ink); }
 
 /* Tabs in pop-ups (help) */
-html.c2.c2-keep:not(.gotham) .nav-tabs { border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .nav-tabs { border-bottom: var(--c2-line, 1px) solid var(--c2-stroke) !important; }
 html.c2.c2-keep:not(.gotham) .nav-tabs .nav-link {
   font-family: var(--c2-head);
   font-weight: 700;
@@ -869,14 +873,14 @@ html.c2.c2-keep:not(.gotham) .nav-tabs .nav-link:hover { color: var(--c2-accent)
 html.c2.c2-keep:not(.gotham) .nav-tabs .nav-link.active {
   color: var(--c2-ink);
   background: var(--c2-bg);
-  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-stroke);
   border-bottom-color: var(--c2-bg);
 }
 
 /* --- Results page ---------------------------------------------------------- */
 html.c2.c2-keep:not(.gotham) ul#main_app_tabs.nav-pills {
   background: transparent;
-  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-stroke);
   border-radius: var(--c2-r-box);
 }
 html.c2.c2-keep:not(.gotham) .search-feedback { color: var(--c2-ink); font-family: var(--c2-head); }
@@ -891,7 +895,7 @@ html.c2.c2-keep:not(.gotham) .dedup-warning {
   color: var(--c2-text);
 }
 html.c2.c2-keep:not(.gotham) .empty-state {
-  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-stroke);
   border-radius: var(--c2-r-box);
   color: var(--c2-text);
   font-family: var(--c2-serif);
@@ -908,7 +912,7 @@ html.c2.c2-keep:not(.gotham) table.dataTable thead td {
   letter-spacing: 0.08em;
   color: var(--c2-muted) !important;
   background-color: var(--c2-bg) !important;
-  border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-bottom: var(--c2-line, 1px) solid var(--c2-stroke) !important;
 }
 html.c2.c2-keep:not(.gotham) table.dataTable tbody tr,
 html.c2.c2-keep:not(.gotham) table.dataTable tbody tr:hover,
@@ -920,16 +924,16 @@ html.c2.c2-keep:not(.gotham) table.dataTable tbody td {
   color: var(--c2-text) !important;
   background-color: transparent !important;
   box-shadow: none !important;
-  border-top: var(--c2-line, 1px) solid var(--c2-ink) !important;
-  border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-top: var(--c2-line, 1px) solid var(--c2-stroke) !important;
+  border-bottom: var(--c2-line, 1px) solid var(--c2-stroke) !important;
 }
 html.c2.c2-keep:not(.gotham) table.dataTable tbody td:first-child {
-  border-left: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-left: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-top-left-radius: var(--c2-r-box);
   border-bottom-left-radius: var(--c2-r-box);
 }
 html.c2.c2-keep:not(.gotham) table.dataTable tbody td:last-child {
-  border-right: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border-right: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-top-right-radius: var(--c2-r-box);
   border-bottom-right-radius: var(--c2-r-box);
 }
@@ -960,13 +964,13 @@ html.c2.c2-keep.c2-light:not(.gotham) .title-container > span[style*="#b388ff"] 
 html.c2.c2-keep:not(.gotham) table.dataTable tbody td a.program-chip,
 html.c2.c2-keep:not(.gotham) a.program-chip {
   color: var(--c2-ink) !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-stroke);
   border-radius: 6px;
   font-family: var(--c2-head);
 }
 html.c2.c2-keep:not(.gotham) table.dataTable tbody td a.program-chip:hover,
 html.c2.c2-keep:not(.gotham) a.program-chip:hover { color: var(--c2-accent) !important; border-color: var(--c2-accent); background: transparent; }
-html.c2.c2-keep:not(.gotham) .program-card { border: var(--c2-line, 1px) solid var(--c2-ink); border-radius: var(--c2-r-box); }
+html.c2.c2-keep:not(.gotham) .program-card { border: var(--c2-line, 1px) solid var(--c2-stroke); border-radius: var(--c2-r-box); }
 html.c2.c2-keep:not(.gotham) .program-card:hover,
 html.c2.c2-keep:not(.gotham) .program-card:focus { border-color: var(--c2-accent); background: transparent; }
 html.c2.c2-keep:not(.gotham) .program-card .pc-name { color: var(--c2-ink); font-family: var(--c2-head); }
@@ -992,11 +996,11 @@ html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-link
   box-shadow: none !important;
 }
 html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate a.paginate_button:hover,
-html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-link:hover { border-color: var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-link:hover { border-color: var(--c2-stroke) !important; }
 html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate a.paginate_button.current,
 html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
-  background: var(--c2-ink) !important;
-  border-color: var(--c2-ink) !important;
+  background: var(--c2-fill) !important;
+  border-color: var(--c2-stroke) !important;
   color: var(--c2-on-ink) !important;
 }
 html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate a.paginate_button.disabled,
@@ -1007,13 +1011,13 @@ html.c2.c2-keep:not(.gotham) .dataTables_wrapper .dataTables_paginate .page-item
 html.c2.c2-keep:not(.gotham) div.dataTables_processing {
   background: var(--c2-bg) !important;
   color: var(--c2-ink) !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-ctl) !important;
   box-shadow: none !important;
 }
 @media (max-width: 640px) {
   /* Results become cards on phones (styles.css): the rule goes on the row */
-  html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody tr { border: var(--c2-line, 1px) solid var(--c2-ink); border-radius: var(--c2-r-box); }
+  html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody tr { border: var(--c2-line, 1px) solid var(--c2-stroke); border-radius: var(--c2-r-box); }
   html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody tr:hover { border-color: var(--c2-accent); }
   html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody td { border: 0 !important; }
   html.c2.c2-keep:not(.gotham) #resultsDisplay table.dataTable tbody td:nth-child(4) { color: var(--c2-muted) !important; }
@@ -1031,14 +1035,14 @@ html.c2.c2-keep:not(.gotham) .dedup-panel h5 {
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-html.c2.c2-keep:not(.gotham) .dedup-flow { border-bottom: var(--c2-line, 1px) solid var(--c2-ink); }
+html.c2.c2-keep:not(.gotham) .dedup-flow { border-bottom: var(--c2-line, 1px) solid var(--c2-stroke); }
 html.c2.c2-keep:not(.gotham) .flow-value { color: var(--c2-accent); font-family: var(--c2-head); font-weight: 900; }
 html.c2.c2-keep:not(.gotham) .flow-label { color: var(--c2-text); font-family: var(--c2-head); font-weight: 700; }
 html.c2.c2-keep:not(.gotham) .dedup-table th {
   font-family: var(--c2-head);
   font-weight: 800;
   color: var(--c2-muted);
-  border-bottom: var(--c2-line, 1px) solid var(--c2-ink);
+  border-bottom: var(--c2-line, 1px) solid var(--c2-stroke);
 }
 html.c2.c2-keep:not(.gotham) .dedup-table td { color: var(--c2-ink); border-bottom-color: var(--c2-rule); font-family: var(--c2-serif); }
 html.c2.c2-keep:not(.gotham) .dedup-table td.db { font-family: var(--c2-head); font-weight: 700; }
@@ -1053,7 +1057,7 @@ html.c2.c2-keep:not(.gotham) .dedup-merges > summary { color: var(--c2-ink); fon
 /* Plotinator: the chart takes the page's colours (plotly sets them inline) */
 html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput {
   border-radius: var(--c2-r-box);
-  outline: var(--c2-line, 1px) solid var(--c2-ink);
+  outline: var(--c2-line, 1px) solid var(--c2-stroke);
   outline-offset: calc(-1 * var(--c2-line, 1px));
   overflow: hidden;
 }
@@ -1074,13 +1078,13 @@ html.c2.c2-keep:not(.gotham) #allArticlesPlotOutput .modebar-btn.active .icon pa
 html.c2.c2-keep:not(.gotham) .modal-content {
   background: var(--c2-bg) !important;
   color: var(--c2-ink);
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-box) !important;
   box-shadow: none !important;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-html.c2.c2-keep:not(.gotham) .modal-header { border-bottom: var(--c2-line, 1px) solid var(--c2-ink) !important; }
+html.c2.c2-keep:not(.gotham) .modal-header { border-bottom: var(--c2-line, 1px) solid var(--c2-stroke) !important; }
 html.c2.c2-keep:not(.gotham) .modal-footer { border-top: var(--c2-line, 1px) solid var(--c2-rule) !important; }
 html.c2.c2-keep:not(.gotham) .modal-title { font-weight: 900; color: var(--c2-ink) !important; }
 html.c2.c2-keep:not(.gotham) .modal-body { color: var(--c2-text) !important; font-family: var(--c2-serif); }
@@ -1120,7 +1124,7 @@ html.c2.c2-keep:not(.gotham) .settings-modal .settings-section {
 }
 html.c2.c2-keep:not(.gotham) .settings-modal .source-status-list {
   background: transparent;
-  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-stroke);
   border-radius: var(--c2-r-box);
 }
 html.c2.c2-keep:not(.gotham) .settings-modal .source-status {
@@ -1138,7 +1142,7 @@ html.c2.c2-keep:not(.gotham) .settings-modal .status-pill {
 }
 html.c2.c2-keep:not(.gotham) .settings-modal .settings-note {
   background: transparent;
-  border: var(--c2-line, 1px) solid var(--c2-ink);
+  border: var(--c2-line, 1px) solid var(--c2-stroke);
   border-radius: var(--c2-r-box);
 }
 html.c2.c2-keep:not(.gotham) .settings-modal .settings-note p { color: var(--c2-text); font-family: var(--c2-serif); }
@@ -1159,7 +1163,7 @@ html.c2.c2-keep:not(.gotham) #loadingMessage {
 html.c2.c2-keep:not(.gotham) .shiny-notification {
   background-color: var(--c2-bg) !important;
   color: var(--c2-ink) !important;
-  border: var(--c2-line, 1px) solid var(--c2-ink) !important;
+  border: var(--c2-line, 1px) solid var(--c2-stroke) !important;
   border-radius: var(--c2-r-box) !important;
   box-shadow: none !important;
   opacity: 1 !important;
@@ -1233,3 +1237,6 @@ html.c2.c2-keep:not(.gotham) .source-chip.is-active .source-chip-count {
 @media (prefers-reduced-motion: reduce) {
   html.c2.c2-keep:not(.gotham) :is(.search-group #searchButton, .btn.ql-chip) { transition: none; }
 }
+
+/* Light: lines and fills at full ink, as before. */
+html.c2.c2-keep.c2-light:not(.gotham) { --c2-stroke: var(--c2-ink); --c2-fill: var(--c2-ink); }
