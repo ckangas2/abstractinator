@@ -280,6 +280,8 @@
             # than leaving a blank that reads like a bug.
             HasAbstract = !is.na(Abstract) &
                           !trimws(as.character(Abstract)) %in% c("", "NA", "NULL"),
+            # Scored before the abstract placeholder below replaces empty ones.
+            Relevance = relevance_score(Title, Abstract, search_term),
             Abstract = ifelse(
               HasAbstract,
               as.character(Abstract),
@@ -323,13 +325,19 @@
                  HasAbstract, PMCID, IsOpenAccess,
                  primary_modality, modality_hits_combined, Interventions, Conditions,
                  Phase, TrialStatus, TrialStart, TrialEnd, MergedFrom, GrantID,
-                 RegistryPrograms)
+                 RegistryPrograms, Relevance)
       )
       
       output$resultsDisplay <- DT::renderDataTable({
         df <- rv$article_df()
         f <- source_filter()
         if (!is.null(df) && f != "All") df <- df[df$Source == f, , drop = FALSE]
+        # Row order comes from here (Sort: Relevance / Newest above the table);
+        # the table itself starts unsorted, and a click on a header still sorts.
+        if (!is.null(df) && nrow(df) > 1) {
+          df <- df[relevance_order(df$Relevance, df$SortDate, df$HasAbstract,
+                                   sort = result_sort()), , drop = FALSE]
+        }
         df
       },
       # Copy dt_options and assign into it, so the shared definition keeps
@@ -340,14 +348,15 @@
       # names to match, and kept the originals - so the hidden columns showed
       # and the sort never applied. Plain assignment replaces outright.
       #
-      # Sort abstract-bearing rows first, then newest-first WITHIN each group:
-      # ordering by abstract alone would bury recent grants at the bottom.
+      # Rows arrive already ordered (relevance_order(), above), so the table
+      # starts with no sort of its own. Newest = abstract-bearing rows first,
+      # then newest within each group, as before relevance existed.
       options = local({
         o <- dt_options
-        o$order <- list(list(23, "desc"), list(21, "desc"))
+        o$order <- list()
         o$columnDefs <- c(
           if (is.null(dt_options$columnDefs)) list() else dt_options$columnDefs,
-          list(list(targets = 23:36, visible = FALSE))
+          list(list(targets = 23:37, visible = FALSE))
         )
         o
       }),
@@ -360,7 +369,7 @@
                    "HasAbstract", "PMCID", "IsOpenAccess",
                    "Therapy", "Therapy Hits", "Interventions", "Conditions", "Phase",
                    "TrialStatus", "TrialStart", "TrialEnd", "MergedFrom", "GrantID",
-                   "Programs"),
+                   "Programs", "Relevance"),
       rownames = FALSE,
       escape = FALSE,
       selection = 'none',

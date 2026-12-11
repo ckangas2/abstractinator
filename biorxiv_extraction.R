@@ -74,12 +74,22 @@ get_biorxiv_data <- function(search_term, limit = 500) {
           grepl(pat, Abstract, ignore.case = TRUE)
       )
     }
+    # Take a wider pool of the newest matches, then keep the `limit` that match
+    # the search best (R/relevance.R), as the other databases do with their own
+    # ranking. Taking only the newest `limit` meant an older, closely matching
+    # preprint never reached the results on a broad search.
+    pool <- max(limit * 5L, 250L)
     hits_df <- q %>%
       arrange(desc(PublicationDate)) %>%
-      head(limit) %>% 
+      head(pool) %>%
       collect() # <--- Data enters active RAM only here
     
     if (nrow(hits_df) == 0) return(NULL)
+    if (nrow(hits_df) > limit && exists("relevance_score", mode = "function")) {
+      rel <- relevance_score(hits_df$Title, hits_df$Abstract, search_term)
+      hits_df <- hits_df[relevance_order(rel, hits_df$PublicationDate), , drop = FALSE]
+      hits_df <- head(hits_df, limit)
+    }
     
     print(paste0("    > [bioRxiv] Found ", nrow(hits_df), " raw hits."))
     

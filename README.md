@@ -77,10 +77,11 @@ virus trials in melanoma."* Any MCP client that supports remote (streamable HTTP
 
 The server exposes four tools:
 
-**`search_literature(query, max_results=25, abstract_chars=1500, deep=False, offset=0, sources="")`**
-returns `total_found`, `available`, `has_more`, `source_counts`, `unavailable_sources`, and a
-source-balanced list of records with `title`, `abstract`, `authors`, `publication_date`, `doi`,
-`pmid`, `url`, `source`, `primary_cell`, `primary_virus`, `primary_bacteria`, `primary_modality`,
+**`search_literature(query, max_results=25, abstract_chars=1500, deep=False, offset=0, sources="", sort="relevance")`**
+returns `total_found`, `available`, `has_more`, `sort`, `source_counts`, `unavailable_sources`, and a
+list of records ranked by relevance (`sort="date"` for newest first, `sort="balanced"` for an even
+split across databases) with `title`, `abstract`, `authors`, `publication_date`, `doi`,
+`pmid`, `url`, `source`, `relevance`, `primary_cell`, `primary_virus`, `primary_bacteria`, `primary_modality`,
 `is_bioinformatics`, `is_retracted`, for open-access articles `pmcid` and `is_open_access`, and for
 clinical trials `trial_status`, `trial_start`, `trial_end`, `phase`, `interventions`, `intervention_other_names`, `conditions`, `lead_sponsor` and `trial_references`. Every record has every key.
 

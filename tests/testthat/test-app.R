@@ -52,6 +52,8 @@ test_that("the results every tab reads keep the columns the Therapinator and rep
   # RegistryPrograms must stay the 37th column.
   cols <- trimws(strsplit(sub("^select\\(", "", sub("\\)$", "", sel)), ",")[[1]])
   expect_equal(which(cols == "RegistryPrograms"), 37L)
+  # Relevance (Sort: Relevance) is appended after it, so no index moves.
+  expect_equal(which(cols == "Relevance"), 38L)
   dt <- paste(readLines(file.path(repo_root, "app/dt_options.R"), warn = FALSE), collapse = "\n")
   expect_match(dt, "row[36]", fixed = TRUE)
 })

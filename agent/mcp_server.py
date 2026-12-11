@@ -39,7 +39,7 @@ from pathlib import Path
 import httpx2
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
-from typing import Annotated
+from typing import Annotated, Literal
 from pydantic import Field
 from mcp.server.transport_security import TransportSecuritySettings
 
@@ -417,8 +417,9 @@ async def search_literature(
     query: Annotated[str, Field(
         description='Search term, e.g. "oncolytic virus", "T-VEC", "NK cell exhaustion".')],
     max_results: Annotated[int, Field(
-        description="How many records to return (1-100). Split evenly between the "
-                    "databases that have hits, not the N best overall.")] = 25,
+        description="How many records to return (1-100): the N best matches with "
+                    "the default sort, or an even split across databases with "
+                    "sort=\"balanced\".")] = 25,
     abstract_chars: Annotated[int, Field(
         description="Truncate each abstract to this many characters; 0 omits "
                     "abstracts to save space.")] = 1500,
@@ -435,7 +436,13 @@ async def search_literature(
         description='Restrict which databases are drawn from. Comma-separated: the '
                     'groups "papers" (Europe PMC + OpenAlex), "grants" (NIH + NSF), '
                     '"preprints", "trials", or exact source names. Empty means every '
-                    'source. The even split then applies only to what remains.')] = "",
+                    'source. Sorting then applies only to what remains.')] = "",
+    sort: Annotated[Literal["relevance", "date", "balanced"], Field(
+        description='"relevance" (default): best match to the query first, scored '
+                    'the same way for every database (query words in the title count '
+                    'most, rare words more than common ones). "date": newest first. '
+                    '"balanced": round-robin across databases, each in its own order, '
+                    'so every source is represented.')] = "relevance",
 ) -> dict:
     """Search immunology/virology literature across several databases at once.
 
@@ -444,20 +451,23 @@ async def search_literature(
     record with its most prominent immune cell type (primary_cell), virus
     (primary_virus), bacterium (primary_bacteria) and therapy (primary_modality).
 
-    Results are split EVENLY between the sources that have hits, so
-    max_results=25 across five sources returns about five records from each --
-    not the 25 best matches overall. A source with no hits gives its share to
-    the others. Use sources= to spend every slot on one kind of record.
+    Results are ranked by relevance by default: one score for every record,
+    computed the same way whatever database it came from, so max_results=25
+    returns the 25 best matches overall (each record carries its `relevance`;
+    higher is better, comparable within one search only). sort="date" gives
+    newest first; sort="balanced" splits results evenly between databases, as
+    this tool did before relevance ranking existed. Use sources= to spend every
+    slot on one kind of record.
 
     A fresh search takes roughly 5-10 seconds; repeat searches within 7 days
     are instant.
 
     Returns a dict with total_found, available, returned, offset, has_more,
-    source_counts, retrieved_at (when the databases were queried; a cached
+    sort, source_counts, retrieved_at (when the databases were queried; a cached
     result can be up to 7 days old), sources (per database: records
     retrieved, total_matches the database reported, and status ok, partial
     or failed) and a results list of records (title, abstract, authors,
-    publication_date, doi, url, source, primary_cell, primary_virus,
+    publication_date, doi, url, source, relevance, primary_cell, primary_virus,
     primary_bacteria, primary_modality (the therapy a record is about: oncolytic
     virus, CAR-T, checkpoint inhibitor, vaccine...), is_bioinformatics, pmid,
     pmcid, is_open_access, is_retracted, and for clinical trials trial_status,
@@ -474,7 +484,7 @@ async def search_literature(
     """
     params = {"q": query, "limit": max_results, "abstract_chars": abstract_chars,
               "deep": "true" if deep else "false",
-              "offset": offset, "sources": sources}
+              "offset": offset, "sources": sources, "sort": sort}
 
     # Forward who is asking so agent/api.R can log the search against this
     # session. Headers, not query params, so the search term stays the only

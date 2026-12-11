@@ -29,23 +29,26 @@ program to look up a therapy program, changes for what changed in its trials.
                       offset=0, sources="")
 
 - query: a search term, e.g. "oncolytic HSV", "NK cell exhaustion", "T-VEC".
-- max_results: records returned, 1-100. Results are split EVENLY between the
-  sources that have hits, so max_results=25 across five sources returns about
-  five records from each, NOT the 25 best matches overall. A source with no
-  hits gives its share to the others.
+- max_results: records returned, 1-100. With the default sort these are the
+  best matches overall; with sort="balanced" they are split evenly between
+  the sources that have hits.
 - abstract_chars: truncate each abstract; 0 omits abstracts entirely.
 - deep: widen the SEARCH to up to 250 records per source instead of 50.
   This is independent of max_results, so an agent can search broadly and
   still read a small sample. Slower (roughly 20-60 seconds).
 - sources: restrict which databases the result is drawn from. Comma
   separated, any of the groups "papers" (Europe PMC + OpenAlex), "grants"
-  (NIH + NSF), "preprints", "trials", or exact source names. The even split
-  then applies only to what remains, so sources="papers" with max_results=25
-  returns about 12 from each of two databases. Default: every source.
+  (NIH + NSF), "preprints", "trials", or exact source names. Sorting then
+  applies only to what remains. Default: every source.
+- sort: "relevance" (default) ranks every record by one score, computed the
+  same way whatever database it came from (query words in the title count
+  most, rare words more than common ones); each record carries its
+  relevance. "date" is newest first. "balanced" is a round-robin across
+  databases, each in its own order, so every source is represented.
 - offset: skip this many records, to page through a large result set. The
   ordering is deterministic, so paging cannot repeat or skip a record.
 
-Returns: total_found, available, returned, offset, has_more, source_counts,
+Returns: total_found, available, returned, offset, has_more, sort, source_counts,
 and a results list. total_found is the whole deduplicated pool; available is
 what is pageable after any sources= filter, so page against available or
 has_more, never total_found. Each record

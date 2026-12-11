@@ -198,14 +198,21 @@ function(req, res, pmcid = "", doi = "", max_chars = 20000) {
 #* @param limit Maximum results to return, 1-100 (default 25)
 #* @param abstract_chars Truncate each abstract to this many characters; 0 omits abstracts (default 1500)
 #* @param deep "true" for a deep search: up to 250 results per source instead of 50 (slower)
+#* @param sort "relevance" (default): best match first; "date": newest first; "balanced": round-robin across databases
 #* @get /search
 #* @serializer unboxedJSON list(na = "null")
 function(req, res, q = "", limit = 25, abstract_chars = 1500, deep = "false",
-         offset = 0, sources = "") {
+         offset = 0, sources = "", sort = "relevance") {
   q <- trimws(as.character(q))
   if (!nzchar(q) || nchar(q) > MAX_QUERY_CHARS) {
     res$status <- 400
     return(list(error = sprintf("q must be 1-%d characters.", MAX_QUERY_CHARS)))
+  }
+  sort <- tolower(trimws(as.character(sort)))
+  if (!nzchar(sort)) sort <- "relevance"
+  if (!sort %in% c("relevance", "date", "balanced")) {
+    res$status <- 400
+    return(list(error = 'sort must be "relevance", "date" or "balanced".'))
   }
   limit <- suppressWarnings(as.integer(limit))
   if (is.na(limit)) limit <- 25L
@@ -361,12 +368,22 @@ function(req, res, q = "", limit = 25, abstract_chars = 1500, deep = "false",
     slim <- slim[hit, , drop = FALSE]
   }
 
-  picked <- slim %>%
-    group_by(source) %>%
-    mutate(.rank = row_number()) %>%
-    ungroup() %>%
-    arrange(.rank) %>%
-    select(-.rank)
+  # One relevance score per record, comparable across databases
+  # (R/relevance.R), scored on the full abstract before any truncation.
+  slim$relevance <- relevance_score(slim$title, slim$abstract, q)
+
+  picked <- if (sort == "balanced") {
+    # Round-robin across databases, each in its own order.
+    slim %>%
+      group_by(source) %>%
+      mutate(.rank = row_number()) %>%
+      ungroup() %>%
+      arrange(.rank) %>%
+      select(-.rank)
+  } else {
+    has_abs <- !is.na(slim$abstract) & nzchar(trimws(slim$abstract))
+    slim[relevance_order(slim$relevance, slim$publication_date, has_abs, sort = sort), , drop = FALSE]
+  }
 
   # Deterministic ordering above, so paging cannot repeat or skip a record.
   balanced_total <- nrow(picked)
@@ -394,6 +411,7 @@ function(req, res, q = "", limit = 25, abstract_chars = 1500, deep = "false",
     # actually pageable after any sources= filter. They differ when filtering.
     available = balanced_total,
     has_more = (offset + nrow(picked)) < balanced_total,
+    sort = sort,
     source_counts = src,
     results = picked
   ))

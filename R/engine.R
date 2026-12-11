@@ -12,7 +12,9 @@ ENGINE_FILES <- c(
   # cache, logging, full text
   "R/db_utils_local.R", "R/log_utils_local.R", "fulltext_extraction.R",
   # dedup, tagging vocabulary, and the orchestrator that ties it together
-  "deduplication.R", "aliases.R", "orchestrate_extraction.R"
+  "deduplication.R", "aliases.R", "orchestrate_extraction.R",
+  # one relevance score per merged result list (site sort, API/MCP sort=)
+  "R/relevance.R"
 )
 
 load_engine <- function(root = ".") {

@@ -16,7 +16,7 @@
   "tools": [
     {
       "name": "search_literature",
-      "description": "Search immunology/virology literature across six biomedical databases at once. Returns deduplicated, source-balanced records tagged by immune cell type, virus and bacterium.",
+      "description": "Search immunology/virology literature across six biomedical databases at once. Returns deduplicated records ranked by relevance (or newest first, or balanced across sources), tagged by immune cell type, virus and bacterium.",
       "annotations": {
         "readOnlyHint": true,
         "openWorldHint": true

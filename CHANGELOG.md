@@ -8,6 +8,18 @@ Development before v2.0.0 was untagged; see the git history for detail.
 
 ## [Unreleased]
 
+### Added
+- Sort results by relevance. Every record in a merged result list gets one
+  score, computed the same way whatever database it came from (a light BM25:
+  search words in the title count double, rare words more than common ones,
+  matching more of the search counts for more, an exact multi-word match gets
+  a bonus; `R/relevance.R`). The site has Sort: Relevance (default) / Newest
+  beside the source chips. The REST API and the MCP `search_literature` tool
+  take `sort="relevance"` (default), `"date"` or `"balanced"` (the old
+  round-robin across databases) and return each record's `relevance`.
+- bioRxiv/medRxiv searches take their best matches from the newest 250
+  instead of simply the newest 50, so older close matches can appear.
+
 ### Fixed
 - bioRxiv/medRxiv preprints from 3 October 2026 on were mostly missing from
   search. The nightly update fetched "today" at 4:15am, kept the few preprints

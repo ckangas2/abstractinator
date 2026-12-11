@@ -911,3 +911,13 @@ html.c2.c2-keep:not(.gotham) .source-chip.is-active .source-chip-count {
 html.c2.c2-keep.c2-light:not(.gotham) { --c2-stroke: var(--c2-ink); --c2-fill: var(--c2-ink); }
 html.c2.c2-keep:not(.gotham) .atlas-feature-text h4 a.atlas-feature-title:hover,
 html.c2.c2-keep:not(.gotham) .atlas-feature-text h4 a.atlas-feature-title:focus-visible { color: var(--c2-accent); }
+/* Sort: Relevance / Newest label beside the source chips */
+html.c2.c2-keep:not(.gotham) .result-sort-label {
+  font-family: var(--c2-head);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c2-muted);
+  opacity: 1;
+}

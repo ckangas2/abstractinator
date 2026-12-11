@@ -76,6 +76,8 @@
   # SOURCE CHIPS (filter the results table by database)
   # ========================================================================
   source_filter <- reactiveVal("All")
+  # Order of the results table: "relevance" (default) or "date" (newest).
+  result_sort <- reactiveVal("relevance")
   
   # --- Empty state: what to show when a search finds nothing ---
   empty_state <- reactiveVal(NULL)
@@ -127,11 +129,31 @@
         span(label), span(class = "source-chip-count", n)
       )
     }
+    sort_now <- result_sort()
+    sort_chip <- function(value, label) {
+      on <- identical(sort_now, value)
+      tags$button(
+        type = "button",
+        class = paste("source-chip result-sort-chip", if (on) "is-active"),
+        `aria-pressed` = tolower(as.character(on)),
+        onclick = sprintf("Shiny.setInputValue('result_sort', '%s', {priority: 'event'})", value),
+        span(label)
+      )
+    }
     div(
       class = "source-chip-row",
       chip("All", "All", nrow(df)),
-      lapply(names(counts), function(src) chip(src, source_display_name(src), counts[[src]]))
+      lapply(names(counts), function(src) chip(src, source_display_name(src), counts[[src]])),
+      div(class = "result-sort", role = "group", `aria-label` = "Sort results",
+          span(class = "result-sort-label", "Sort:"),
+          sort_chip("relevance", "Relevance"),
+          sort_chip("date", "Newest"))
     )
+  })
+
+  observeEvent(input$result_sort, {
+    v <- as.character(input$result_sort)
+    if (v %in% c("relevance", "date")) result_sort(v)
   })
   
   # Above the results, only when something is missing: which databases didn't
