@@ -58,7 +58,12 @@ get_content_data <- function(start_d, end_d) {
         req_perform(req)
       }, error = function(e) NULL)
       
-      if (is.null(resp)) { break }
+      # A page that fails after retries fails the whole run: storing a partial
+      # window would move the newest stored date past records never fetched.
+      if (is.null(resp)) {
+        stop(sprintf("bioRxiv API page failed after retries: %s %s cursor %d",
+                     server, date_fmt, cursor))
+      }
       
       json <- fromJSON(resp_body_string(resp), simplifyVector = FALSE)
       chunk <- json$collection
@@ -107,11 +112,30 @@ write_parquet_atomic <- function(df, file_path) {
   if (!file.rename(tmp_path, file_path)) stop("Could not replace ", file_path)
 }
 
+# --- WHICH DAYS TO FETCH ---------------------------------------------------------
+# Only whole days, and always re-read the last few already stored. The old rule
+# (from the day after the newest stored preprint up to today) fetched today at
+# 4:15am, kept the handful posted by then, and started tomorrow's run after
+# today -- so from 2026-10-03 most of each day's preprints were never fetched.
+# Re-reading OVERLAP_DAYS also catches preprints the API lists late and runs
+# that were missed; duplicates are dropped by DOI when the year file is written.
+# START_DATE / END_DATE (YYYY-MM-DD) override the window for a backfill.
+OVERLAP_DAYS <- 3L
+
+update_window <- function(latest_stored, today = Sys.Date(),
+                          start_override = "", end_override = "",
+                          overlap = OVERLAP_DAYS) {
+  end <- if (nzchar(end_override)) as.Date(end_override) else as.Date(today) - 1L
+  start <- if (nzchar(start_override)) as.Date(start_override) else
+    as.Date(latest_stored) - overlap
+  list(start = start, end = end)
+}
+
 # ==============================================================================
 # MAIN LOGIC
 # ==============================================================================
 
-tryCatch({
+run_update <- function() tryCatch({
   
   if (!dir.exists(LOCAL_DB_DIR)) {
     stop(sprintf("Local database directory '%s' not found. Run builder script first.", LOCAL_DB_DIR))
@@ -126,12 +150,15 @@ tryCatch({
     pull(PublicationDate) %>%
     max(na.rm = TRUE)
   
-  start_date <- as.Date(latest_date_str) + 1
-  end_date   <- Sys.Date()
+  win <- update_window(latest_date_str,
+                       start_override = Sys.getenv("START_DATE"),
+                       end_override   = Sys.getenv("END_DATE"))
+  start_date <- win$start
+  end_date   <- win$end
   
   if (start_date > end_date) {
     send_discord_alert("SKIPPED", "Local Database is already up to date.")
-    quit(save = "no")
+    return(invisible(NULL))
   }
   
   # 2. FETCH NEW DATA
@@ -144,6 +171,7 @@ tryCatch({
     # Extract year to determine which partition files to update
     new_data <- new_data %>% mutate(Year = substring(PublicationDate, 1, 4))
     years_to_update <- unique(new_data$Year)
+    added <- 0L
     
     for (yr in years_to_update) {
       yr_data <- new_data %>% filter(Year == yr) %>% select(-Year)
@@ -155,20 +183,29 @@ tryCatch({
         combined_df <- bind_rows(existing_df, yr_data) %>%
           distinct(DOI, .keep_all = TRUE) %>%
           arrange(desc(PublicationDate))
+        added <- added + (nrow(combined_df) - nrow(existing_df))
         
         write_parquet_atomic(combined_df, file_path)
       } else {
         # Create a new partition file if the year just rolled over
-        write_parquet_atomic(yr_data %>% arrange(desc(PublicationDate)), file_path)
+        yr_new <- yr_data %>% distinct(DOI, .keep_all = TRUE) %>% arrange(desc(PublicationDate))
+        added <- added + nrow(yr_new)
+        write_parquet_atomic(yr_new, file_path)
       }
     }
     
-    send_discord_alert("SUCCESS", paste("Local database updated. Added", nrow(new_data), "new records."))
+    send_discord_alert("SUCCESS", paste("Local database updated. Fetched", nrow(new_data),
+                                        "records,", added, "of them new."))
     
   } else {
     send_discord_alert("COMPLETE", "No new records found in API.")
   }
+  invisible(NULL)
   
 }, error = function(e) {
   send_discord_alert("CRITICAL FAILURE", e$message)
+  quit(save = "no", status = 1)
 })
+
+# Run when called as a script (cron); sourcing it (tests) only defines things.
+if (sys.nframe() == 0L) run_update()

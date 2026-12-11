@@ -8,6 +8,15 @@ Development before v2.0.0 was untagged; see the git history for detail.
 
 ## [Unreleased]
 
+### Fixed
+- bioRxiv/medRxiv preprints from 3 October 2026 on were mostly missing from
+  search. The nightly update fetched "today" at 4:15am, kept the few preprints
+  posted by then, and started the next run from the following day, so the rest
+  of each day was never fetched. It now fetches whole days only (up to
+  yesterday), re-reads the last three stored days, and treats a failed page as
+  a failed run instead of storing a partial window. The missing weeks were
+  backfilled, and cached searches were invalidated so the preprints show up.
+
 ## [2.2.0] - 2026-11-29
 
 ### Changed
