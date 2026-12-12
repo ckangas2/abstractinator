@@ -132,10 +132,22 @@ class Validate(RegistryCase):
         probs = self.problems(p, [alias("AXP000001", "Stafal", status="proposed"),
                                   alias("AXP000001", "STAFAL", status="proposed")])
         self.assertProblem(probs, "listed more than once")
-        # One proposed row beside the accepted one it duplicates is still caught
-        # when both are accepted; and a rejected row never counts.
+        # A rejected row never counts.
         self.assertEqual(self.problems(p, [alias("AXP000001", "Stafal", status="proposed"),
                                            alias("AXP000001", "STAFAL", status="rejected")]), [])
+
+    def test_an_accepted_and_a_proposed_row_cannot_repeat_a_key(self):
+        # Found in the bug hunt of 2026-12-12: one accepted and one proposed
+        # row with the same key passed, and would only fail once the proposed
+        # one was accepted.
+        p = [program("AXP000001", "Alpha")]
+        probs = self.problems(p, [alias("AXP000001", "Stafal"),
+                                  alias("AXP000001", "STAFAL", status="proposed")])
+        self.assertProblem(probs, "listed more than once")
+        self.assertEqual(sum("listed more than once" in x for x in probs), 1)
+        # Two accepted rows are reported once, not twice.
+        probs = self.problems(p, [alias("AXP000001", "XY-1"), alias("AXP000001", "XY 1")])
+        self.assertEqual(sum("listed more than once" in x for x in probs), 1)
 
     def test_alias_fields(self):
         p = [program("AXP000001")]

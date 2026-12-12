@@ -21,6 +21,26 @@ Development before v2.0.0 was untagged; see the git history for detail.
   instead of simply the newest 50, so older close matches can appear.
 
 ### Fixed
+- The uptime probe's weekly checks had not run since 2026-11-11. When state
+  moved to `/var/lib/abstractinator`, the probe kept looking under the checkout
+  (its systemd unit never set `ABSTRACTINATOR_DATA_DIR`) and skipped a
+  database it could not find without a word, so a missed trial snapshot would
+  never have raised an alert. It now defaults to `/var/lib/abstractinator`
+  like everything else, the unit sets the variable, and a missing or
+  unreadable database is a failure rather than a skip.
+- `refcheck` read only the first 200 KB of a reply, so a large
+  ClinicalTrials.gov record (NCT03116113 is 726 KB) was cut short and reported
+  as "not JSON". Replies are now read whole.
+- `refcheck --accept` rewrote `aliases.tsv` from the rows it could parse, so a
+  malformed line was silently dropped. It now refuses a file with structural
+  problems, changes only the status cell of the lines it accepts, and never
+  overwrites an earlier backup (backups are stamped to the second, with a
+  suffix if one already exists).
+- `refcheck` no longer checks the links of rejected aliases, which are kept
+  only so they aren't proposed again, so a dead one can't hold up the rest;
+  a backwards `--programs` range is an error instead of an empty, passing run.
+- The registry validator now catches a program listing the same name twice
+  when one row is accepted and the other proposed.
 - bioRxiv/medRxiv preprints from 3 October 2026 on were mostly missing from
   search. The nightly update fetched "today" at 4:15am, kept the few preprints
   posted by then, and started the next run from the following day, so the rest

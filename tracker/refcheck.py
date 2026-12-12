@@ -77,6 +77,11 @@ EMA_HOSTS = {"www.ema.europa.eu", "ema.europa.eu"}
 THROTTLE_RETRIES = 4
 THROTTLE_BACKOFF = 8.0
 THROTTLE_MAX_WAIT = 30.0
+# The most of one reply that is read. A large ClinicalTrials.gov record (a
+# trial with thousands of sites) runs past 200 KB, and a JSON reply cut short
+# fails to parse and was reported as "not JSON" (2026-12-12). This is only a
+# ceiling against a runaway download; a reply that reaches it is said to be cut.
+MAX_BODY = 20 * 1024 * 1024
 
 NCT_RE = re.compile(r"\bNCT[0-9]{8}\b")
 PMID_RE = re.compile(r"\bPMID[: ]*([0-9]{5,9})\b|pubmed\.ncbi\.nlm\.nih\.gov/([0-9]{5,9})")
@@ -182,7 +187,12 @@ def fetch(url, accept="*/*"):
         _pause(host)
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-                out = (True, "HTTP %d" % resp.status, resp.read(200000))
+                body = resp.read(MAX_BODY + 1)
+                detail = "HTTP %d" % resp.status
+                if len(body) > MAX_BODY:
+                    body = body[:MAX_BODY]
+                    detail += " (reply cut at %d MB)" % (MAX_BODY // (1024 * 1024))
+                out = (True, detail, body)
                 _seen[url] = out
                 return out
         except urllib.error.HTTPError as e:
@@ -313,6 +323,9 @@ def wanted_ids(spec, programs):
     m = ID_RANGE_RE.match(spec)
     if m:
         lo, hi = int(m.group(1)), int(m.group(2))
+        if lo > hi:
+            raise ValueError("range %s runs backwards; did you mean AXP%06d-AXP%06d?"
+                             % (spec, hi, lo))
         return ["AXP%06d" % n for n in range(lo, hi + 1)]
     return [s.strip() for s in spec.split(",") if s.strip()]
 
@@ -325,6 +338,11 @@ def references(rows, ids):
             axp = row.get("axp_id")
             if axp not in ids:
                 continue
+            # A rejected alias is kept only so it isn't proposed again. Its
+            # link is not evidence for the program, so a dead one must not
+            # hold up the program's other aliases (2026-12-12).
+            if kind == "aliases" and row.get("status") == "rejected":
+                continue
             ref = out.setdefault(axp, {"urls": set(), "ncts": set(), "pmids": set()})
             url = row.get("evidence_url", "")
             if url.startswith(("http://", "https://")):
@@ -335,6 +353,21 @@ def references(rows, ids):
             for a, b in PMID_RE.findall(text):
                 ref["pmids"].add(a or b)
     return out
+
+
+def write_backup(path, backup_dir):
+    """Copy path into backup_dir under a timestamped name that is never reused:
+    a second run in the same second gets -2, -3... rather than overwriting the
+    first run's copy of the original (2026-12-12)."""
+    os.makedirs(backup_dir, exist_ok=True)
+    stem = os.path.join(backup_dir, "%s.bak-%s" % (
+        os.path.basename(path), datetime.datetime.now().strftime("%Y%m%d-%H%M%S")))
+    dest, n = stem, 1
+    while os.path.exists(dest):
+        n += 1
+        dest = "%s-%d" % (stem, n)
+    shutil.copy2(path, dest)
+    return dest
 
 
 def main(argv=None):
@@ -350,11 +383,25 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     programs, _ = reg.read_tsv(os.path.join(args.registry, "programs.tsv"), reg.PROGRAM_COLUMNS)
-    aliases, _ = reg.read_tsv(os.path.join(args.registry, "aliases.tsv"), reg.ALIAS_COLUMNS)
+    aliases, alias_problems = reg.read_tsv(os.path.join(args.registry, "aliases.tsv"),
+                                           reg.ALIAS_COLUMNS)
+    if args.accept and alias_problems:
+        # --accept rewrites aliases.tsv. A line read_tsv could not parse is not
+        # in `aliases`, and an earlier version dropped such lines from the file
+        # without a word (2026-12-12). Refuse instead, before any checking.
+        say("aliases.tsv has %d structural problem(s); nothing will be accepted "
+            "until they are fixed (python3 tracker/registry.py validate):" % len(alias_problems))
+        for p in alias_problems:
+            say("  " + p)
+        return 2
     extra = reg.read_optional(args.registry)
     viruses, approvals = extra[0][0], extra[1][0]  # read_optional gives (rows, errors) each
 
-    ids = set(wanted_ids(args.programs, programs))
+    try:
+        ids = set(wanted_ids(args.programs, programs))
+    except ValueError as e:
+        say(str(e))
+        return 2
     known = {p["axp_id"] for p in programs}
     missing_ids = sorted(i for i in ids if i not in known)
     if missing_ids:
@@ -401,22 +448,26 @@ def main(argv=None):
         return 1 if bad else 0
 
     clean = sorted(i for i in refs if i not in bad)
-    changed = 0
-    for row in aliases:
-        if row["axp_id"] in clean and row["status"] == "proposed":
-            row["status"] = "accepted"
-            changed += 1
-    if changed:
-        os.makedirs(args.backup_dir, exist_ok=True)
-        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+    flip = {row["_line"] for row in aliases
+            if row["axp_id"] in clean and row["status"] == "proposed"}
+    if flip:
         path = os.path.join(args.registry, "aliases.tsv")
-        shutil.copy2(path, os.path.join(args.backup_dir, "aliases.tsv.bak-" + stamp))
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write("\t".join(reg.ALIAS_COLUMNS) + "\n")
-            for row in aliases:
-                fh.write("\t".join(row.get(c, "") for c in reg.ALIAS_COLUMNS) + "\n")
-    say("accepted %d alias row(s) across %d program(s); backup in %s"
-        % (changed, len(clean), args.backup_dir))
+        backup = write_backup(path, args.backup_dir)
+        # Change only the status cell of the lines being accepted; every other
+        # line, byte for byte, stays as it was.
+        status_col = reg.ALIAS_COLUMNS.index("status")
+        with open(path, encoding="utf-8", newline="") as fh:
+            lines = fh.read().split("\n")
+        for n in flip:
+            cells = lines[n - 1].split("\t")
+            cells[status_col] = "accepted"
+            lines[n - 1] = "\t".join(cells)
+        tmp = path + ".new"
+        with open(tmp, "w", encoding="utf-8", newline="") as fh:
+            fh.write("\n".join(lines))
+        os.replace(tmp, path)
+        say("backup: %s" % backup)
+    say("accepted %d alias row(s) across %d program(s)" % (len(flip), len(clean)))
     return 1 if bad else 0
 
 

@@ -329,14 +329,16 @@ def validate(registry_dir=DEFAULT_DIR, modalities=None):
 
     # A program listing the same name twice is an error whatever the rows'
     # status: "Stafal" and "STAFAL" are one name, and a batch that ships them
-    # both only fails later, when a reviewer accepts them. Rejected rows are
-    # kept so they aren't proposed again, so they don't count.
-    proposed_dupes = defaultdict(list)
+    # both only fails later, when a reviewer accepts them. That includes one
+    # accepted and one proposed row, which an earlier version let through
+    # (2026-12-12). Rejected rows are kept so they aren't proposed again, so
+    # they don't count.
+    listed_twice = defaultdict(list)
     for row in aliases:
         key = alias_key(row["alias"])
-        if row["status"] == "proposed" and key:
-            proposed_dupes[(row["axp_id"], key)].append("aliases.tsv line %d" % row["_line"])
-    for (pid, key), wheres in sorted(proposed_dupes.items()):
+        if row["status"] in ("accepted", "proposed") and key:
+            listed_twice[(row["axp_id"], key)].append("aliases.tsv line %d" % row["_line"])
+    for (pid, key), wheres in sorted(listed_twice.items()):
         if len(wheres) > 1:
             errors.append("aliases.tsv: name key %s listed more than once for %s (%s)"
                           % (key, pid, ", ".join(wheres)))
@@ -344,14 +346,6 @@ def validate(registry_dir=DEFAULT_DIR, modalities=None):
     for key, pid, amb, where, is_pref in names:
         seen[key].append((pid, amb, where, is_pref))
     for key, hits in sorted(seen.items()):
-        listed = [h for h in hits if not h[3]]
-        same = defaultdict(list)
-        for h in listed:
-            same[h[0]].append(h[2])
-        for pid, wheres in same.items():
-            if len(wheres) > 1:
-                errors.append("%s: name key %s listed more than once for %s (%s)"
-                              % ("aliases.tsv", key, pid, ", ".join(wheres)))
         # At most one program may hold a key unambiguously.
         clear_progs = {h[0] for h in hits if not h[1]}
         if len(clear_progs) > 1:

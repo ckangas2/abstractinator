@@ -128,36 +128,41 @@ probe local  mcp_init     "http://localhost:8200/mcp" \
   -H 'Accept: application/json, text/event-stream' \
   --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"uptime-probe","version":"1"}}}'
 
+LIVE="${ABSTRACTINATOR_LIVE_DIR:-/srv/shiny-server/abstractinator}"
+# State lives in ABSTRACTINATOR_DATA_DIR, /var/lib/abstractinator on bigtop:
+# the same default as keep_snapshots.sh and R/registry.R. This used to fall
+# back to $LIVE/data, and the systemd unit never set the variable, so the
+# probe looked where no database was and skipped both checks without a word
+# (2026-12-12): an alert that can't fire. A database that isn't there, or that
+# this user can't read, is now a failure, not a skip.
+DATA="${ABSTRACTINATOR_DATA_DIR:-/var/lib/abstractinator}"
+
+# check_weekly <label> <db> <python args...>: one CSV row and one track() call.
+check_weekly() {
+  local label="$1" db="$2"; shift 2
+  if [ ! -r "$db" ]; then
+    printf '%s,%s,%s,%s,%s\n' "$TS" local "$label" "404,0,0" 1 >> "$CSV"
+    track "$label" 0 "no readable database at $db" local
+  elif /usr/bin/python3 "$@" >/dev/null 2>&1; then
+    printf '%s,%s,%s,%s,%s\n' "$TS" local "$label" "200,0,0" 0 >> "$CSV"
+    track "$label" 1 200 local
+  else
+    printf '%s,%s,%s,%s,%s\n' "$TS" local "$label" "500,0,0" 1 >> "$CSV"
+    track "$label" 0 "stale or incomplete" local
+  fi
+}
+
 # --- weekly trial snapshot ------------------------------------------------
 # Not a web check: is the newest ClinicalTrials.gov snapshot complete and less
 # than 8 days old? A missed week can't be fetched later, so say so promptly.
-# Logged with http_code 200/500 so the CSV keeps one shape.
-LIVE="${ABSTRACTINATOR_LIVE_DIR:-/srv/shiny-server/abstractinator}"
-# State lives in ABSTRACTINATOR_DATA_DIR (/var/lib/abstractinator on bigtop),
-# or under the checkout when that isn't set.
-DATA="${ABSTRACTINATOR_DATA_DIR:-$LIVE/data}"
-if [ -r "$DATA/trial_snapshots/trials.sqlite" ]; then
-  if /usr/bin/python3 "$LIVE/tracker/snapshot_trials.py" --status \
-       --db "$DATA/trial_snapshots/trials.sqlite" >/dev/null 2>&1; then
-    printf '%s,%s,%s,%s,%s\n' "$TS" local snapshot "200,0,0" 0 >> "$CSV"
-    track snapshot 1 200 local
-  else
-    printf '%s,%s,%s,%s,%s\n' "$TS" local snapshot "500,0,0" 1 >> "$CSV"
-    track snapshot 0 "stale or incomplete" local
-  fi
-fi
+# Logged with http_code 200/500 (404: no readable database) so the CSV keeps
+# one shape.
+SNAP="$DATA/trial_snapshots/trials.sqlite"
+check_weekly snapshot "$SNAP" "$LIVE/tracker/snapshot_trials.py" --status --db "$SNAP"
 
 # --- weekly evidence fetch ------------------------------------------------
 # Same idea for tracker/evidence.py (papers and grants that name each
 # program): complete and less than 8 days old. Unlike the snapshot, a missed
 # week can be fetched again, so this is a nudge rather than lost data.
-if [ -r "$DATA/evidence/evidence.sqlite" ]; then
-  if /usr/bin/python3 "$LIVE/tracker/evidence.py" --status \
-       --out "$DATA/evidence/evidence.sqlite" >/dev/null 2>&1; then
-    printf '%s,%s,%s,%s,%s\n' "$TS" local evidence "200,0,0" 0 >> "$CSV"
-    track evidence 1 200 local
-  else
-    printf '%s,%s,%s,%s,%s\n' "$TS" local evidence "500,0,0" 1 >> "$CSV"
-    track evidence 0 "stale or incomplete" local
-  fi
-fi
+EVID="$DATA/evidence/evidence.sqlite"
+check_weekly evidence "$EVID" "$LIVE/tracker/evidence.py" --status --out "$EVID"

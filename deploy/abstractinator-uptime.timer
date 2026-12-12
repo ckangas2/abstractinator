@@ -1,5 +1,5 @@
 [Unit]
-Description=Probe The Abstractinator every minute
+Description=Probe The Abstractinator every 15 minutes
 
 [Timer]
 OnBootSec=2min

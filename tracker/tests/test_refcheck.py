@@ -101,6 +101,67 @@ class RefcheckTest(unittest.TestCase):
         self.assertEqual(self.run_main("--programs", "AXP999999"), 2)
 
 
+    # --- found in the bug hunt of 2026-12-12 ---
+
+    def test_accept_refuses_a_file_it_cannot_read_whole(self):
+        # A line read_tsv can't parse used to vanish from aliases.tsv when
+        # --accept rewrote it. Now --accept stops before writing anything.
+        path = os.path.join(self.registry, "aliases.tsv")
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\t".join(alias("AXP000002", "keep me")) + "\textra\n")
+        with open(path, encoding="utf-8") as fh:
+            before = fh.read()
+        self.assertEqual(self.run_main("--programs", "AXP000001", "--accept",
+                                       "--backup-dir", os.path.join(self.dir, "bak")), 2)
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), before)
+        self.assertEqual(self.calls, [])          # refused before any checking
+
+    def test_accept_changes_only_the_status_cells(self):
+        path = os.path.join(self.registry, "aliases.tsv")
+        with open(path, encoding="utf-8") as fh:
+            before = fh.read().split("\n")
+        self.run_main("--programs", "AXP000001", "--accept",
+                      "--backup-dir", os.path.join(self.dir, "bak"))
+        with open(path, encoding="utf-8") as fh:
+            after = fh.read().split("\n")
+        changed = [(b, a) for b, a in zip(before, after) if b != a]
+        self.assertEqual(len(before), len(after))
+        self.assertEqual(len(changed), 1)
+        self.assertEqual(changed[0][0].replace("\tproposed\t", "\taccepted\t"), changed[0][1])
+
+    def test_a_second_accept_never_overwrites_a_backup(self):
+        bak = os.path.join(self.dir, "bak")
+        self.write("aliases.tsv", reg.ALIAS_COLUMNS,
+                   [alias("AXP000001", "one"), alias("AXP000002", "two")])
+        with open(os.path.join(self.registry, "aliases.tsv"), encoding="utf-8") as fh:
+            original = fh.read()
+        self.run_main("--programs", "AXP000001", "--accept", "--backup-dir", bak)
+        self.run_main("--programs", "AXP000002", "--accept", "--backup-dir", bak)
+        kept = []
+        for f in sorted(os.listdir(bak)):
+            with open(os.path.join(bak, f), encoding="utf-8") as fh:
+                kept.append(fh.read())
+        self.assertEqual(len(kept), 2)
+        self.assertIn(original, kept)
+
+    def test_a_rejected_alias_does_not_block_the_others(self):
+        # Rejected rows are kept only so they aren't proposed again; their
+        # links are not checked and can't hold up the program.
+        self.write("aliases.tsv", reg.ALIAS_COLUMNS,
+                   [alias("AXP000001", "one"),
+                    alias("AXP000001", "old wrong name", status="rejected",
+                          url="https://example.org/gone")])
+        self.assertEqual(self.run_main("--programs", "AXP000001", "--accept",
+                                       "--backup-dir", os.path.join(self.dir, "bak")), 0)
+        self.assertEqual(self.aliases_now(), {"one": "accepted", "old wrong name": "rejected"})
+        self.assertNotIn("https://example.org/gone", self.calls)
+
+    def test_a_backwards_range_is_an_error_not_a_clean_pass(self):
+        self.assertEqual(self.run_main("--programs", "AXP000002-AXP000001"), 2)
+        self.assertEqual(self.calls, [])
+
+
 class FetchManners(unittest.TestCase):
     """How fetch() treats throttling, repeats and server errors. Found on
     2026-11-11: nine EMA pages in a row answered 429 and the run reported them
@@ -319,3 +380,42 @@ class NctReplies(unittest.TestCase):
         refcheck.check_nct("NCT04693598")
         self.assertTrue(self.slept)
         self.assertLessEqual(max(self.slept), refcheck.THROTTLE_MAX_WAIT)
+
+
+class WholeReplies(unittest.TestCase):
+    """fetch() used to read only the first 200 KB of a reply, so a large
+    ClinicalTrials.gov record (thousands of sites) was cut, failed to parse and
+    was reported as "not JSON" (2026-12-12). Served from a local socket."""
+
+    def test_a_large_reply_is_read_whole(self):
+        import http.server
+        import json
+        import threading
+        locs = [{"facility": "Site %d" % i, "city": "City", "country": "Country"}
+                for i in range(4000)]
+        body = json.dumps({"protocolSection": {
+            "identificationModule": {"nctId": "NCT01234567"},
+            "contactsLocationsModule": {"locations": locs}}}).encode()
+        self.assertGreater(len(body), 200000)
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        url = "http://127.0.0.1:%d/study" % srv.server_port
+        refcheck._seen.pop(url, None)
+        ok, detail, got = refcheck.fetch(url, accept="application/json")
+        self.assertTrue(ok, detail)
+        self.assertEqual(got, body)
+        self.assertEqual(json.loads(got)["protocolSection"]["identificationModule"]["nctId"],
+                         "NCT01234567")
