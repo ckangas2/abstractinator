@@ -45,6 +45,16 @@
         "readOnlyHint": true,
         "openWorldHint": false
       }
+    },
+    {
+      "name": "send_feedback",
+      "description": "Report a wrong result, dead link, wrong tag, missing record or tool error for a human to review. Stored as untrusted data; nothing changes automatically.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
     }
   ],
   "authentication": {

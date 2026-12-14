@@ -20,13 +20,14 @@ In Claude: Settings -> Connectors -> Add custom connector -> paste the URL
 above and choose "No sign-in". Any MCP client supporting remote streamable
 HTTP servers works the same way.
 
-Four tools: search_literature to find records, get_fulltext to read one,
-program to look up a therapy program, changes for what changed in its trials.
+Five tools: search_literature to find records, get_fulltext to read one,
+program to look up a therapy program, changes for what changed in its trials,
+and send_feedback to report a problem with any of them.
 
 ### Tool: search_literature
 
     search_literature(query, max_results=25, abstract_chars=1500, deep=false,
-                      offset=0, sources="")
+                      offset=0, sources="", sort="relevance")
 
 - query: a search term, e.g. "oncolytic HSV", "NK cell exhaustion", "T-VEC".
 - max_results: records returned, 1-100. With the default sort these are the
@@ -144,6 +145,18 @@ trial.sponsor_changed, trial.intervention_added, trial.dropped.
 Returns registry_release, latest_snapshot, since, count and events (event_id,
 snapshot_date, previous_date, nct_id, brief_title, type, significance, field,
 before, after, programs), newest first.
+
+### Tool: send_feedback
+
+    send_feedback(category, message, tool="", record="")
+
+Report a problem for the maintainer to review: category is wrong_result,
+missing_result, dead_link, wrong_tag, tool_error, suggestion or other;
+message (up to 2000 characters) says what you called, expected and got;
+tool and record (a DOI, PMID, NCT number, AXP ID or URL) are optional.
+A human reads every report and nothing changes automatically. Leave out
+personal details and the user's conversation. Limited to 20 reports per
+session per day. Returns status "stored", or an error saying what to fix.
 
 ## The program registry (web pages)
 

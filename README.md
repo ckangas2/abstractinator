@@ -75,7 +75,7 @@ https://mcp.abstractinator.me/mcp
 **No sign-in** for authentication. Then just ask, e.g. *"Search the Abstractinator for oncolytic
 virus trials in melanoma."* Any MCP client that supports remote (streamable HTTP) servers works too.
 
-The server exposes four tools:
+The server exposes five tools:
 
 **`search_literature(query, max_results=25, abstract_chars=1500, deep=False, offset=0, sources="", sort="relevance")`**
 returns `total_found`, `available`, `has_more`, `sort`, `source_counts`, `unavailable_sources`, and a
@@ -95,6 +95,13 @@ and NIH grants (RePORTER) that name it, linked the same way, and recent changes.
 **`changes(since, program, modality, significance="info", limit=100)`** returns change events
 (new trials, status and phase changes, results posted...) from weekly ClinicalTrials.gov snapshots
 of the registry's trials.
+
+**`send_feedback(category, message, tool="", record="")`** lets an agent report a wrong result, a
+dead link, a wrong tag, a missing record or a tool error for a human to review. Reports are stored
+with the site's feedback (and forwarded to Discord when `DATA_WEBHOOK_URL` is set) as **untrusted
+data**: cleaned of invisible characters, length-capped, limited to 20 per session and 200 in all per
+day, never echoed back, and never acted on automatically. Anyone reading the store should treat
+their text as data, not instructions (`R/feedback.R`).
 
 Tag agreement with NCBI's PubTator3 is measured in [`benchmark/pubtator.md`](benchmark/pubtator.md), on a held-out set of searches that name no organism as well as on the searches used to tune the alias lists. The figures are agreement with another model, not accuracy.
 
@@ -308,6 +315,12 @@ sudo -u shiny /usr/bin/Rscript -e 'source("R/log_utils_local.R"); print(summariz
 - Trial change events seen on or after `since` (default 30 days ago), newest first
 - `significance`: `major` only, `minor` (major and minor) or `info` (all); `limit` 1–500
 - `/program` and `/changes` share a limit of 120 requests/minute
+
+`POST /feedback` with a JSON body `{"category", "message", "tool", "record"}`
+
+- What the MCP `send_feedback` tool calls; the rules are in `R/feedback.R`
+- 6 requests/minute, plus 20 reports per session and 200 in all per day (429 beyond)
+- Returns `{"status":"stored"}` and never the report itself; a bad field is a 400 saying which
 
 `GET /health` returns `{"status":"ok"}`.
 

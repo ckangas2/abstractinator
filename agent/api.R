@@ -64,7 +64,14 @@ REGISTRY_PER_MIN   <- per_process(120L)
 MAX_REGISTRY_CHARS <- 100L
 MAX_CHANGES        <- 500L
 
-#* Run every request from the repo root, and rate-limit /search, /fulltext and the registry
+# /feedback: problem reports from agents (R/feedback.R). Everything in one is
+# untrusted. A per-minute bucket here; the daily caps per session and overall
+# are counted from the store itself, which every process shares.
+source("R/feedback.R")
+FEEDBACK_PER_MIN   <- per_process(6L)
+.recent_feedback   <- numeric(0)
+
+#* Run every request from the repo root, and rate-limit /search, /fulltext, the registry and /feedback
 #* @filter root_and_rate_limit
 function(req, res) {
   # plumber serves requests from agent/; switch back so relative paths
@@ -72,7 +79,7 @@ function(req, res) {
   # exactly as they do for the website.
   if (!identical(getwd(), ROOT)) setwd(ROOT)
   path <- req$PATH_INFO
-  if (!path %in% c("/search", "/fulltext", "/program", "/changes")) return(forward())
+  if (!path %in% c("/search", "/fulltext", "/program", "/changes", "/feedback")) return(forward())
   # A throttled request returns before the endpoint runs, so nothing was
   # logged: "nobody used it" and "everyone was turned away" looked identical.
   # Logged under its own event name rather than as a search with a failed
@@ -113,6 +120,14 @@ function(req, res) {
       return(list(error = "Full-text rate limit reached. Please wait a minute and try again."))
     }
     .recent_fulltext <<- c(.recent_fulltext, now)
+  } else if (identical(path, "/feedback")) {
+    .recent_feedback <<- .recent_feedback[.recent_feedback > now - 60]
+    if (length(.recent_feedback) >= FEEDBACK_PER_MIN) {
+      res$status <- 429
+      log_throttle("feedback_rate_limited")
+      return(list(error = "Feedback rate limit reached. Please wait a minute and try again."))
+    }
+    .recent_feedback <<- c(.recent_feedback, now)
   } else {
     .recent_registry <<- .recent_registry[.recent_registry > now - 60]
     if (length(.recent_registry) >= REGISTRY_PER_MIN) {
@@ -545,4 +560,69 @@ function(req, res, since = "", program = "", modality = "", significance = "info
                     returned = if (is.null(out$body$count)) NA_integer_ else out$body$count)
   res$status <- out$status
   out$body
+}
+
+# --- Feedback from agents ----------------------------------------------------
+
+#* Report a problem with a result or a tool, for a human to review. The body is
+#* JSON: category, message, and optionally tool and record. Everything in it is
+#* untrusted (R/feedback.R): it is stored and forwarded as data and never echoed.
+#* @post /feedback
+#* @serializer unboxedJSON
+function(req, res) {
+  t0 <- Sys.time()
+  b <- req$body
+  if (!is.list(b)) b <- list()
+  v <- feedback_validate(b$category, b$message, b$tool, b$record)
+  session <- feedback_session(req$HTTP_X_SESSION_ID)
+  client  <- feedback_client(req$HTTP_X_CLIENT_NAME)
+  # Logged with the search log under its own event; the term is the category,
+  # never the message.
+  log_it <- function(status) tryCatch(
+    log_search_to_s3(
+      search_term  = if (isTRUE(v$ok)) v$fields$category else NA_character_,
+      duration_sec = as.numeric(difftime(Sys.time(), t0, units = "secs")),
+      channel      = if (grepl("uptime-probe|abstractinator-probe", tolower(client))) "probe" else "agent",
+      event        = "feedback",
+      session      = if (session != "nosession") session else NA_character_,
+      client       = if (nzchar(client)) client else NA_character_,
+      status       = status),
+    error = function(e) message("[Logger] Feedback log failed: ", e$message))
+
+  if (!isTRUE(v$ok)) {
+    log_it("invalid")
+    res$status <- 400
+    return(list(error = v$error))
+  }
+  day_dir <- feedback_day_dir(get("CACHE_DIR", envir = globalenv()))
+  over <- feedback_over_limit(feedback_counts(day_dir, session))
+  if (!is.null(over)) {
+    log_it("rate_limited")
+    res$status <- 429
+    return(list(error = over))
+  }
+  entry <- feedback_entry(v$fields, session, client)
+  saved <- tryCatch({ feedback_write(day_dir, entry); TRUE }, error = function(e) {
+    message("[Feedback] MCP save failed: ", conditionMessage(e))
+    FALSE
+  })
+  if (!saved) {
+    log_it("error")
+    res$status <- 500
+    return(list(error = "The report could not be stored. Please try again later."))
+  }
+  # Forward to Discord when configured. The stored copy is the record, so a
+  # failure here is only logged. The webhook URL is never printed.
+  webhook_url <- Sys.getenv("DATA_WEBHOOK_URL")
+  if (nzchar(webhook_url)) {
+    tryCatch({
+      r <- httr::POST(webhook_url, body = feedback_discord_body(entry), encode = "json",
+                      httr::add_headers(`User-Agent` = "R-Abstractinator-Bot"),
+                      httr::timeout(10))
+      if (httr::status_code(r) >= 300) message("[Feedback] Webhook returned HTTP ", httr::status_code(r))
+    }, error = function(e) message("[Feedback] Webhook failed."))
+  }
+  log_it("ok")
+  list(status = "stored",
+       message = "Thanks. The report was stored for a human to review. It does not change any result by itself.")
 }

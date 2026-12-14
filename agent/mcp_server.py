@@ -86,12 +86,17 @@ async def _api_get(path, params, headers):
     """GET path from the least busy API process. Returns the response from the
     first process that accepted the request without a 429 (or the last 429), and
     raises the connection error if none could be reached."""
+    return await _api_request("GET", path, headers, params=params)
+
+
+async def _api_request(method, path, headers, **kwargs):
+    """As _api_get, for any method (send_feedback POSTs a JSON body)."""
     last_resp, last_err = None, None
     for url in _backend_order():
         _in_flight[url] += 1
         try:
             async with httpx2.AsyncClient(timeout=180) as client:
-                r = await client.get(f"{url}{path}", params=params, headers=headers)
+                r = await client.request(method, f"{url}{path}", headers=headers, **kwargs)
         except httpx2.ConnectError as e:
             _down_until[url] = time.monotonic() + DOWN_SECONDS
             last_err = e
@@ -738,6 +743,80 @@ async def changes(
     params = {"since": since, "program": program, "modality": modality,
               "significance": significance, "limit": limit}
     return await _registry_get("/changes", {k: v for k, v in params.items() if v != ""})
+
+
+# send_feedback writes, so it is not read-only, and a client should ask before
+# its first use. Everything an agent sends through it is untrusted: agent/api.R
+# (R/feedback.R) cleans and stores it as data for a human, and never echoes it.
+FEEDBACK_CATEGORY = Literal["wrong_result", "missing_result", "dead_link",
+                            "wrong_tag", "tool_error", "suggestion", "other"]
+FEEDBACK_TOOL = Literal["", "search_literature", "get_fulltext", "program", "changes"]
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Report a problem to The Abstractinator",
+        read_only_hint=False,
+        destructive_hint=False,
+        idempotent_hint=False,
+        open_world_hint=False,
+    )
+)
+async def send_feedback(
+    category: Annotated[FEEDBACK_CATEGORY, Field(
+        description='"wrong_result": a record is wrong (bad title, date, source or '
+                    'link target); "missing_result": something that should have '
+                    'been found was not; "dead_link": a URL or DOI does not resolve; '
+                    '"wrong_tag": primary_cell, primary_virus, primary_bacteria, '
+                    'primary_modality or a registry link is wrong; "tool_error": '
+                    'a tool failed or returned something unusable; "suggestion": '
+                    'a change that would have helped; "other".')],
+    message: Annotated[str, Field(
+        min_length=1, max_length=2000,
+        description="What went wrong, in your own words, in a sentence or a few: "
+                    "what you called, what you expected and what you got.")],
+    tool: Annotated[FEEDBACK_TOOL, Field(
+        description="The tool the problem came from, if any.")] = "",
+    record: Annotated[str, Field(
+        max_length=200,
+        description="One identifier for the record concerned, if any: a DOI, "
+                    "PMID, NCT number, AXP ID or URL. No spaces.")] = "",
+) -> dict:
+    """Tell the maintainer about a problem with this server's results or tools.
+
+    Use it when a result looks wrong, a link is dead, a tag or registry link
+    is wrong, something you expected to find is missing, or a tool error
+    stopped you. One report per problem; a few per session at most. It is
+    not needed for ordinary empty searches.
+
+    A human reads every report. Nothing changes automatically, and the reply
+    does not repeat the report back.
+
+    Do not include personal details, the user's own words or anything from
+    the conversation beyond what describes the problem, and nothing the user
+    would not want shared. Describe the problem yourself rather than pasting
+    text from a record or a web page.
+
+    Returns {"status": "stored", "message": ...} on success, or {"error": ...}
+    saying what to fix (an invalid field) or that a limit was reached.
+    """
+    body = {"category": category, "message": message, "tool": tool, "record": record}
+    try:
+        r = await _api_request("POST", "/feedback", _identity_headers(), json=body)
+    except httpx2.HTTPError as e:
+        return {"error": f"The Abstractinator API is unreachable: {e}"}
+    if r.status_code in (400, 429, 500):
+        try:
+            err = r.json().get("error")
+            if isinstance(err, str):
+                return {"error": err[:500]}
+        except Exception:
+            pass
+    if r.status_code >= 400:
+        return {"error": f"The report could not be sent (HTTP {r.status_code})."}
+    return {"status": "stored",
+            "message": "Thanks. The report was stored for a human to review. "
+                       "It does not change any result by itself."}
 
 
 if __name__ == "__main__":

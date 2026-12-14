@@ -9,6 +9,14 @@ Development before v2.0.0 was untagged; see the git history for detail.
 ## [Unreleased]
 
 ### Added
+- MCP `send_feedback` tool (and local `POST /feedback`): an agent can report a
+  wrong result, dead link, wrong tag, missing record or tool error for a human
+  to review. Everything in a report is treated as untrusted: invisible and
+  bidirectional characters are stripped, fields are length-capped and
+  categories come from a list, the reply never echoes the report, and Discord
+  receives it as a code block with mentions and link previews off. Reports go
+  in the same store as the site's feedback (24-month retention), limited to 6
+  a minute, 20 per session and 200 in all per day (`R/feedback.R`).
 - Sort results by relevance. Every record in a merged result list gets one
   score, computed the same way whatever database it came from (a light BM25:
   search words in the title count double, rare words more than common ones,

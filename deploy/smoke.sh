@@ -80,7 +80,15 @@ jqcheck "/fulltext succeeds"             "$F" "d.get('status') == 'success'"
 jqcheck "/fulltext returns text"         "$F" "d.get('chars', 0) > 0 and len(d.get('full_text') or '') > 0"
 jqcheck "/fulltext chars match string"   "$F" "d.get('chars') == len(d.get('full_text') or '')"
 
-# 4. the MCP server lists both tools
+# 3b. /feedback refuses a bad report with a reason, and stores nothing. A valid
+# report is never sent from here: it would land in the real feedback store.
+if [ "$MODE" = "local" ]; then
+  FB=$(curl -sS --max-time 15 -X POST "$API/feedback" -H 'Content-Type: application/json' \
+    -d '{"category":"smoke-test","message":"smoke test: invalid on purpose"}' 2>/dev/null)
+  jqcheck "/feedback rejects an unknown category" "$FB" "'category must be one of' in d.get('error', '')"
+fi
+
+# 4. the MCP server lists every tool
 SID=$(curl -sS --max-time 20 -D - -o /dev/null -X POST "$MCP" \
   -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}' \
@@ -96,7 +104,7 @@ else
   T=$(curl -sS --max-time 20 -X POST "$MCP" \
     -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
     -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' 2>/dev/null)
-  for tool in search_literature get_fulltext; do
+  for tool in search_literature get_fulltext program changes send_feedback; do
     if printf '%s' "$T" | grep -q "$tool"; then ok "MCP exposes $tool"; else bad "MCP exposes $tool"; fi
   done
 fi
