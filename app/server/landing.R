@@ -82,7 +82,9 @@
                 "Only the open-access subset can be served; a paywalled paper comes back marked ", em("not open access"), " rather than failing, and the DOI is there to follow by hand."),
         tags$li("Deduplicated records with title, abstract, authors, date, DOI and link. Open-access records also carry a ", code("pmcid"), ", which is what ", code("get_fulltext"), " takes."),
         tags$li("Each record tagged with its most prominent immune cell type, virus and bacterium."),
-        tags$li("Results balanced across sources rather than taken from whichever database returned most; repeat searches return instantly from cache.")
+        tags$li("Results ranked by relevance across every source (or newest first, or balanced across sources); repeat searches return instantly from cache."),
+        tags$li(code("program"), " and ", code("changes"), " \u2014 the open therapy-program registry: one program's names, trials, papers and grants by stable AXP ID, and what changed in tracked trials each week."),
+        tags$li(code("send_feedback"), " \u2014 lets your assistant report a wrong result, dead link or tool error. A person reviews every report; it changes nothing automatically.")
       ),
       p(icon("circle-info"), " The AI connector uses open-access sources only, so no API keys are needed or shared. ",
         "Searches and full-text requests are rate-limited separately, so one cannot crowd out the other.",

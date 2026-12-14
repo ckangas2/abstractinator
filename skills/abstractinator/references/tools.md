@@ -6,26 +6,27 @@ SKILL.md.
 ## search_literature
 
     search_literature(query, max_results=25, abstract_chars=1500, deep=false,
-                      offset=0, sources="")
+                      offset=0, sources="", sort="relevance")
 
 | parameter | meaning |
 |---|---|
 | `query` | Concept terms. Not boolean syntax. |
-| `max_results` | 1-100. Split evenly across the sources that have hits. |
+| `max_results` | 1-100. The N best matches (or an even split with `sort="balanced"`). |
 | `abstract_chars` | Truncate abstracts; `0` omits them. |
 | `deep` | Fetch up to 250 records per database instead of 50. 20-60s. |
 | `offset` | Skip this many records, to page. Ordering is deterministic. |
 | `sources` | Comma-separated: `papers` (Europe PMC + OpenAlex), `grants` (NIH + NSF), `preprints`, `trials`, or exact source names. |
+| `sort` | `relevance` (default; one score for every database), `date` (newest first) or `balanced` (round-robin across databases). |
 
 Response fields: `total_found` (whole deduplicated pool), `available` (what is
 pageable after a `sources` filter), `returned`, `offset`, `has_more`,
-`source_counts`, `results`.
+`sort`, `source_counts`, `results`.
 
 Page against `available` or `has_more`. `total_found` does not shrink under a
 `sources` filter, so paging against it overruns.
 
 Each record: `title`, `abstract`, `authors`, `publication_date`, `doi`, `url`,
-`source`, `primary_cell`, `primary_virus`, `primary_bacteria`, `primary_modality`,
+`source`, `relevance`, `primary_cell`, `primary_virus`, `primary_bacteria`, `primary_modality`,
 `is_bioinformatics`, and for open-access Europe PMC articles, `pmcid` and
 `is_open_access`. Records without an abstract are kept and listed last.
 
@@ -81,6 +82,23 @@ trials, newest first.
 
 Each event: `event_id`, `snapshot_date`, `previous_date`, `nct_id`,
 `brief_title`, `type`, `significance`, `field`, `before`, `after`, `programs`.
+
+## send_feedback
+
+    send_feedback(category, message, tool="", record="")
+
+Report a problem for the maintainer to review. Writes; nothing changes
+automatically.
+
+| parameter | meaning |
+|---|---|
+| `category` | `wrong_result`, `missing_result`, `dead_link`, `wrong_tag`, `tool_error`, `suggestion` or `other`. |
+| `message` | Up to 2000 characters: what you called, expected and got. No personal details. |
+| `tool` | Optional: `search_literature`, `get_fulltext`, `program` or `changes`. |
+| `record` | Optional: one DOI, PMID, NCT number, AXP ID or URL, no spaces. |
+
+Returns `status: "stored"`, or an `error` naming the field to fix or the
+limit reached (20 reports per session per day).
 
 ## Limits
 

@@ -396,7 +396,12 @@ mcp = MCPServer(
     instructions=(
         "Searches immunology and virology literature across Europe PMC, OpenAlex, "
         "ClinicalTrials.gov, bioRxiv/medRxiv, NIH RePORTER grants and NSF awards, "
-        "deduplicated and tagged by immune cell type, virus and bacterium."
+        "deduplicated, ranked by relevance and tagged by immune cell type, virus "
+        "and bacterium (search_literature); reads open-access full text "
+        "(get_fulltext); looks up therapy programs in an open registry with stable "
+        "AXP IDs (program) and their weekly trial changes (changes). If a result "
+        "looks wrong, a link is dead or a tool fails, report it with send_feedback; "
+        "a human reviews every report."
     ),
     version="1.0.0",
 )
