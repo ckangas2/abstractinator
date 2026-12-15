@@ -8,6 +8,18 @@ Development before v2.0.0 was untagged; see the git history for detail.
 
 ## [Unreleased]
 
+### Fixed
+- bioRxiv update retries: a server error (500, 502, 504), timeout or dropped
+  connection now gets up to 6 tries with backoff over 5 minutes per page,
+  instead of failing the run at once (httr2 retries only 429 and 503 by
+  default). The failure message now says why the page failed. Found by the new
+  store health alert on its first morning (2026-12-15).
+- One failed page no longer throws away the whole bioRxiv update. It is
+  skipped and named, the pages that arrived are stored, and the run leaves
+  `resume_from` in `_status.json` so the next run re-fetches that window
+  (duplicates are dropped by DOI). Three failures in a row mean the server is
+  down for that run. Discord gets a PARTIAL message naming the pages.
+
 ### Added
 - Health check for the local bioRxiv/medRxiv store. After every run,
   `update_biorxiv_db.R` compares the last complete week with the median of the

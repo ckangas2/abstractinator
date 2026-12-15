@@ -37,69 +37,106 @@ send_discord_alert <- function(status, message) {
   }
 }
 
+# --- RETRIES ----------------------------------------------------------------------
+# httr2 retries only 429 and 503 by default, and not a dropped connection or a
+# timeout, so on 2026-12-15 one bad moment at bioRxiv failed the run after 32
+# seconds. Retry those too, backing off for up to 5 minutes per page. Every
+# retried status is one that a later try can fix; a 404 or 400 is not retried.
+BIORXIV_TRANSIENT <- c(408L, 429L, 500L, 502L, 503L, 504L)
+
+biorxiv_retry <- function(req, max_tries = 6L, max_seconds = 300) {
+  args <- list(req, max_tries = max_tries, max_seconds = max_seconds,
+               is_transient = function(resp) httr2::resp_status(resp) %in% BIORXIV_TRANSIENT,
+               backoff = function(i) min(60, 5 * 2^(i - 1)))
+  # retry_on_failure (dropped connections, timeouts) needs httr2 >= 1.0.
+  if ("retry_on_failure" %in% names(formals(httr2::req_retry))) args$retry_on_failure <- TRUE
+  do.call(httr2::req_retry, args)
+}
+
+# The first two lines of an error on one line, capped, with any URL query
+# string removed. Two because httr2 puts the cause ("Timeout was reached") on
+# the line after "Failed to perform HTTP request."
+short_reason <- function(msg) {
+  if (is.null(msg) || !length(msg) || is.na(msg[1])) return("no reason given")
+  lines <- trimws(strsplit(msg[1], "\n")[[1]])
+  lines <- utils::head(lines[nzchar(lines)], 2L)
+  if (!length(lines)) return("no reason given")
+  out <- gsub("\\?[^[:space:]]*", "", paste(lines, collapse = " / "))
+  substr(out, 1L, 200L)
+}
+
 # --- 3. WORKER: FETCH NEW DATA ------------------------------------------------
+PAGE_SIZE <- 30L            # the API returns at most 30 records a page
+MAX_FAILED_IN_A_ROW <- 3L   # then the server is treated as down for this run
+
+# One page: list(records = <list from the API>) or list(error = "<why>").
+fetch_page <- function(server, date_fmt, cursor) {
+  url <- paste0("https://api.biorxiv.org/details/", server, "/", date_fmt, "/", cursor, "/json")
+  why <- NULL
+  resp <- tryCatch(request(url) %>% req_timeout(30) %>% biorxiv_retry() %>% req_perform(),
+                   error = function(e) { why <<- conditionMessage(e); NULL })
+  if (is.null(resp)) return(list(error = short_reason(why)))
+  json <- tryCatch(fromJSON(resp_body_string(resp), simplifyVector = FALSE),
+                   error = function(e) NULL)
+  if (!is.list(json)) return(list(error = "reply was not JSON"))
+  list(records = if (is.null(json$collection)) list() else json$collection)
+}
+
+# Every page of one server's window. A page that still fails after retries is
+# skipped and named in $failed rather than ending the run: the pages that did
+# arrive are kept, and the next run re-fetches this window (see resume_from).
+# MAX_FAILED_IN_A_ROW failures in a row means the server is down, so stop.
+page_through <- function(fetch, label = "") {
+  pages <- list(); failed <- character(0)
+  cursor <- 0L; in_a_row <- 0L
+  repeat {
+    r <- fetch(cursor)
+    if (!is.null(r$error)) {
+      failed <- c(failed, sprintf("%scursor %d (%s)", label, cursor, r$error))
+      in_a_row <- in_a_row + 1L
+      if (in_a_row >= MAX_FAILED_IN_A_ROW) break
+      cursor <- cursor + PAGE_SIZE      # assume it was a full page and go on
+      next
+    }
+    in_a_row <- 0L
+    n <- length(r$records)
+    if (n == 0L) break
+    pages[[length(pages) + 1L]] <- r$records
+    if (n < PAGE_SIZE) break
+    cursor <- cursor + PAGE_SIZE
+  }
+  list(records = unlist(pages, recursive = FALSE), failed = failed)
+}
+
+record_row <- function(record, server) {
+  tibble(
+    DOI             = as.character(ifelse(is.null(record$doi), NA, record$doi)),
+    Title           = as.character(ifelse(is.null(record$title), NA, record$title)),
+    Abstract        = as.character(ifelse(is.null(record$abstract), NA, record$abstract)),
+    Authors         = as.character(ifelse(is.null(record$authors), NA, record$authors)),
+    Affiliations    = as.character(ifelse(is.null(record$author_corresponding_institution), NA, record$author_corresponding_institution)),
+    PublicationDate = as.character(ifelse(is.null(record$date), NA, record$date)),
+    Published_DOI   = {
+      val <- record$published
+      if (is.null(val) || val == "NA" || val == "") NA_character_ else as.character(val)
+    },
+    Source          = paste0("Preprint (", server, ")"),
+    URL             = paste0("https://www.biorxiv.org/content/", record$doi, "v1")
+  )
+}
+
+# list(data = <tibble or NULL>, failed = <pages that failed, as text>)
 get_content_data <- function(start_d, end_d) {
   date_fmt <- paste0(start_d, "/", end_d)
-  servers <- c("biorxiv", "medrxiv")
-  all_hits <- list()
-  
-  for (server in servers) {
-    cursor <- 0
-    keep_going <- TRUE
-    
-    while(keep_going) {
-      url <- paste0("https://api.biorxiv.org/details/", server, "/", date_fmt, "/", cursor, "/json")
-      
-      req <- request(url) %>%
-        req_timeout(30) %>%
-        req_retry(max_tries = 3, max_seconds = 60)
-      
-      resp <- tryCatch({
-        req_perform(req)
-      }, error = function(e) NULL)
-      
-      # A page that fails after retries fails the whole run: storing a partial
-      # window would move the newest stored date past records never fetched.
-      if (is.null(resp)) {
-        stop(sprintf("bioRxiv API page failed after retries: %s %s cursor %d",
-                     server, date_fmt, cursor))
-      }
-      
-      json <- fromJSON(resp_body_string(resp), simplifyVector = FALSE)
-      chunk <- json$collection
-      
-      if (length(chunk) == 0) {
-        keep_going <- FALSE
-      } else {
-        batch_df <- map_dfr(chunk, function(record) {
-          tibble(
-            DOI             = as.character(ifelse(is.null(record$doi), NA, record$doi)),
-            Title           = as.character(ifelse(is.null(record$title), NA, record$title)),
-            Abstract        = as.character(ifelse(is.null(record$abstract), NA, record$abstract)),
-            Authors         = as.character(ifelse(is.null(record$authors), NA, record$authors)),
-            Affiliations    = as.character(ifelse(is.null(record$author_corresponding_institution), NA, record$author_corresponding_institution)),
-            PublicationDate = as.character(ifelse(is.null(record$date), NA, record$date)),
-            Published_DOI   = {
-              val <- record$published
-              if (is.null(val) || val == "NA" || val == "") NA_character_ else as.character(val)
-            },
-            Source          = paste0("Preprint (", server, ")"),
-            URL             = paste0("https://www.biorxiv.org/content/", record$doi, "v1")
-          )
-        })
-        all_hits[[length(all_hits) + 1]] <- batch_df
-        
-        # FIXED PAGINATION LOGIC: 30 records maximum per page
-        if (length(chunk) < 30) {
-          keep_going <- FALSE 
-        } else { 
-          cursor <- cursor + 30 
-        }
-      }
-    }
+  rows <- list(); failed <- character(0)
+  for (server in c("biorxiv", "medrxiv")) {
+    got <- page_through(function(cursor) fetch_page(server, date_fmt, cursor),
+                        label = paste0(server, " "))
+    failed <- c(failed, got$failed)
+    if (length(got$records))
+      rows[[length(rows) + 1L]] <- map_dfr(got$records, record_row, server = server)
   }
-  if (length(all_hits) == 0) return(NULL)
-  bind_rows(all_hits)
+  list(data = if (length(rows)) bind_rows(rows) else NULL, failed = failed)
 }
 
 # --- SAFE WRITE ---------------------------------------------------------------
@@ -124,11 +161,23 @@ OVERLAP_DAYS <- 3L
 
 update_window <- function(latest_stored, today = Sys.Date(),
                           start_override = "", end_override = "",
-                          overlap = OVERLAP_DAYS) {
+                          overlap = OVERLAP_DAYS, resume_from = NULL) {
   end <- if (nzchar(end_override)) as.Date(end_override) else as.Date(today) - 1L
   start <- if (nzchar(start_override)) as.Date(start_override) else
     as.Date(latest_stored) - overlap
+  # A run that lost pages leaves resume_from: start no later than that.
+  resume <- if (is.character(resume_from) && length(resume_from) == 1L)
+    tryCatch(as.Date(resume_from), error = function(e) as.Date(NA)) else as.Date(NA)
+  if (!nzchar(start_override) && !is.na(resume) && resume < start)
+    start <- resume
   list(start = start, end = end)
+}
+
+# The previous run's resume_from, if it left one.
+read_resume_from <- function(path = file.path(LOCAL_DB_DIR, "_status.json")) {
+  st <- tryCatch(jsonlite::read_json(path), error = function(e) NULL)
+  r <- if (is.list(st)) st$resume_from else NULL
+  if (is.character(r) && length(r) == 1L) r else NULL
 }
 
 # --- IS THE STORE HEALTHY? -----------------------------------------------------
@@ -173,7 +222,9 @@ biorxiv_health <- function(dates, today = Sys.Date(), lag = OVERLAP_DAYS,
 write_status <- function(status, path = file.path(LOCAL_DB_DIR, "_status.json"),
                          finished_at = Sys.time()) {
   st <- c(list(finished_at = format(finished_at, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")), status)
+  st <- st[!vapply(st, is.null, logical(1))]      # absent, not {}
   st$problems <- I(as.character(st$problems))   # always a JSON list, even of one
+  if (!is.null(st$failed_pages)) st$failed_pages <- I(as.character(st$failed_pages))
   tmp <- paste0(path, ".tmp")
   jsonlite::write_json(st, tmp, auto_unbox = TRUE, pretty = TRUE)
   if (!file.rename(tmp, path)) stop("Could not replace ", path)
@@ -181,11 +232,11 @@ write_status <- function(status, path = file.path(LOCAL_DB_DIR, "_status.json"),
 }
 
 # Check the store as it now stands, record the verdict, and say so if it's bad.
-record_health <- function() {
+record_health <- function(extra = list()) {
   dates <- arrow::open_dataset(LOCAL_DB_DIR) %>% select(PublicationDate) %>%
     collect() %>% pull(PublicationDate)
   h <- biorxiv_health(dates)
-  write_status(h)
+  write_status(c(h, extra))
   if (!h$ok) send_discord_alert("WARNING", paste("Preprint store looks short:",
                                                  paste(h$problems, collapse = "; ")))
   invisible(h)
@@ -210,21 +261,28 @@ run_update <- function() tryCatch({
     pull(PublicationDate) %>%
     max(na.rm = TRUE)
   
+  prev_resume <- read_resume_from()
   win <- update_window(latest_date_str,
                        start_override = Sys.getenv("START_DATE"),
-                       end_override   = Sys.getenv("END_DATE"))
+                       end_override   = Sys.getenv("END_DATE"),
+                       resume_from    = prev_resume)
   start_date <- win$start
   end_date   <- win$end
   
   if (start_date > end_date) {
     send_discord_alert("SKIPPED", "Local Database is already up to date.")
-    record_health()
+    record_health(list(resume_from = prev_resume))
     return(invisible(NULL))
   }
   
   # 2. FETCH NEW DATA
   send_discord_alert("STARTED", paste("Fetching updates from", start_date, "to", end_date))
-  new_data <- get_content_data(as.character(start_date), as.character(end_date))
+  fetched  <- get_content_data(as.character(start_date), as.character(end_date))
+  new_data <- fetched$data
+  # Pages that failed: keep what arrived, and start the next run from this
+  # window's start so they are fetched again.
+  run_info <- list(failed_pages = fetched$failed,
+                   resume_from  = if (length(fetched$failed)) format(start_date) else NULL)
   
   # 3. YEAR-BY-YEAR PARTITION UPDATING
   if (!is.null(new_data) && nrow(new_data) > 0) {
@@ -261,14 +319,22 @@ run_update <- function() tryCatch({
   } else {
     send_discord_alert("COMPLETE", "No new records found in API.")
   }
-  record_health()
+  if (length(fetched$failed)) {
+    send_discord_alert("PARTIAL", sprintf(
+      "%d page(s) failed after retries and were skipped; the rest was stored. The next run re-fetches from %s. %s",
+      length(fetched$failed), format(start_date),
+      paste(utils::head(fetched$failed, 3L), collapse = "; ")))
+  }
+  record_health(run_info)
   invisible(NULL)
   
 }, error = function(e) {
   send_discord_alert("CRITICAL FAILURE", e$message)
   # A failed run is unhealthy too, so the probe alerts even if Discord didn't.
+  # Keep any resume_from a previous partial run left.
   tryCatch(write_status(list(ok = FALSE,
-                             problems = paste("update failed:", substr(conditionMessage(e), 1, 300)))),
+                             problems = paste("update failed:", substr(conditionMessage(e), 1, 300)),
+                             resume_from = read_resume_from())),
            error = function(e2) NULL)
   quit(save = "no", status = 1)
 })
