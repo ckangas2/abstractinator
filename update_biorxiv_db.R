@@ -131,6 +131,66 @@ update_window <- function(latest_stored, today = Sys.Date(),
   list(start = start, end = end)
 }
 
+# --- IS THE STORE HEALTHY? -----------------------------------------------------
+# A run can succeed and still leave the store short: from 2026-10-03 every run
+# "succeeded" while fetching a handful of preprints a day, and nothing noticed
+# for two months. So after every run, compare the last complete week with the
+# weeks before it and write the verdict to _status.json, which the uptime probe
+# reads (deploy/biorxiv_status.py) and alerts on. Arrow skips files starting
+# with "_", so the status file never looks like data.
+#
+# The week checked ends OVERLAP_DAYS before yesterday, because the newest days
+# are still filling in. Alert when it holds under a quarter of the usual week
+# (the median of the 8 weeks before): low enough that a holiday week passes,
+# high enough that the 2026 gap (single digits a day) would have been caught in
+# its first week. Also alert when the newest preprint is several days old.
+HEALTH_MIN_RATIO <- 0.25
+HEALTH_WEEKS     <- 8L
+
+biorxiv_health <- function(dates, today = Sys.Date(), lag = OVERLAP_DAYS,
+                           weeks = HEALTH_WEEKS, min_ratio = HEALTH_MIN_RATIO) {
+  d <- as.Date(dates[!is.na(dates)])
+  today <- as.Date(today)
+  end <- today - 1L - lag
+  in_week <- function(k) sum(d > end - 7L * (k + 1L) & d <= end - 7L * k)
+  recent <- in_week(0L)
+  usual  <- stats::median(vapply(seq_len(weeks), in_week, numeric(1)))
+  latest <- if (length(d)) max(d) else as.Date(NA)
+  problems <- character(0)
+  if (is.na(latest) || latest < end - 1L)
+    problems <- c(problems, sprintf("newest preprint is from %s", format(latest)))
+  if (usual == 0) {
+    problems <- c(problems, sprintf("no preprints at all in the %d weeks before %s", weeks, format(end - 6L)))
+  } else if (recent < min_ratio * usual) {
+    problems <- c(problems, sprintf("%d preprints in the week to %s, against a usual %d",
+                                    recent, format(end), round(usual)))
+  }
+  list(ok = length(problems) == 0L, latest = format(latest),
+       week_ending = format(end), recent_week = recent, usual_week = usual,
+       problems = problems)
+}
+
+write_status <- function(status, path = file.path(LOCAL_DB_DIR, "_status.json"),
+                         finished_at = Sys.time()) {
+  st <- c(list(finished_at = format(finished_at, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")), status)
+  st$problems <- I(as.character(st$problems))   # always a JSON list, even of one
+  tmp <- paste0(path, ".tmp")
+  jsonlite::write_json(st, tmp, auto_unbox = TRUE, pretty = TRUE)
+  if (!file.rename(tmp, path)) stop("Could not replace ", path)
+  invisible(st)
+}
+
+# Check the store as it now stands, record the verdict, and say so if it's bad.
+record_health <- function() {
+  dates <- arrow::open_dataset(LOCAL_DB_DIR) %>% select(PublicationDate) %>%
+    collect() %>% pull(PublicationDate)
+  h <- biorxiv_health(dates)
+  write_status(h)
+  if (!h$ok) send_discord_alert("WARNING", paste("Preprint store looks short:",
+                                                 paste(h$problems, collapse = "; ")))
+  invisible(h)
+}
+
 # ==============================================================================
 # MAIN LOGIC
 # ==============================================================================
@@ -158,6 +218,7 @@ run_update <- function() tryCatch({
   
   if (start_date > end_date) {
     send_discord_alert("SKIPPED", "Local Database is already up to date.")
+    record_health()
     return(invisible(NULL))
   }
   
@@ -200,10 +261,15 @@ run_update <- function() tryCatch({
   } else {
     send_discord_alert("COMPLETE", "No new records found in API.")
   }
+  record_health()
   invisible(NULL)
   
 }, error = function(e) {
   send_discord_alert("CRITICAL FAILURE", e$message)
+  # A failed run is unhealthy too, so the probe alerts even if Discord didn't.
+  tryCatch(write_status(list(ok = FALSE,
+                             problems = paste("update failed:", substr(conditionMessage(e), 1, 300)))),
+           error = function(e2) NULL)
   quit(save = "no", status = 1)
 })
 

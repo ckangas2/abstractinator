@@ -9,6 +9,7 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ABSTRACTINATOR_DATA_DIR=/var/lib/abstractinator
 
 # Every day at 4:15am: pull new bioRxiv/medRxiv preprints into biorxiv_local_db/
+# (each run writes biorxiv_local_db/_status.json, which the uptime probe checks)
 15 4 * * * shiny cd /srv/shiny-server/abstractinator && /usr/bin/Rscript update_biorxiv_db.R >> logs/biorxiv_update.log 2>&1
 
 # Every day at 4:45am: look up MeSH descriptors that searches queued (the website

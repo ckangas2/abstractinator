@@ -9,6 +9,14 @@ Development before v2.0.0 was untagged; see the git history for detail.
 ## [Unreleased]
 
 ### Added
+- Health check for the local bioRxiv/medRxiv store. After every run,
+  `update_biorxiv_db.R` compares the last complete week with the median of the
+  8 weeks before it and writes `biorxiv_local_db/_status.json`; it warns on
+  Discord when the week holds under a quarter of the usual preprints or the
+  newest is several days old. The uptime probe reads the file
+  (`deploy/biorxiv_status.py`) and alerts when it is unhealthy, unreadable or
+  over 36 hours old. The October-December 2026 gap, when every run "succeeded"
+  while fetching a handful a day, would have been caught in its first week.
 - MCP `send_feedback` tool (and local `POST /feedback`): an agent can report a
   wrong result, dead link, wrong tag, missing record or tool error for a human
   to review. Everything in a report is treated as untrusted: invisible and

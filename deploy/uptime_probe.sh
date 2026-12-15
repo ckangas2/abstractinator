@@ -166,3 +166,11 @@ check_weekly snapshot "$SNAP" "$LIVE/tracker/snapshot_trials.py" --status --db "
 # week can be fetched again, so this is a nudge rather than lost data.
 EVID="$DATA/evidence/evidence.sqlite"
 check_weekly evidence "$EVID" "$LIVE/tracker/evidence.py" --status --out "$EVID"
+
+# --- daily bioRxiv/medRxiv store ------------------------------------------
+# update_biorxiv_db.R writes _status.json after every run. Failing when it is
+# over 36 hours old, unreadable, or says the last complete week holds under a
+# quarter of the usual preprints. From 2026-10-03 the update "succeeded" daily
+# while fetching a handful a day, and nothing noticed for two months.
+BXS="${ABSTRACTINATOR_BIORXIV_STATUS:-$LIVE/biorxiv_local_db/_status.json}"
+check_weekly biorxiv "$BXS" "$LIVE/deploy/biorxiv_status.py" "$BXS"
