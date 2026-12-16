@@ -166,24 +166,28 @@ if gql paths "$Q_PATHS" "$V_T"; then
     | @csv' "$RAW_DIR/paths.json" > "$OUTDIR/top_paths.csv"
 fi
 
-# ==================================================== 3. top client IPs + UAs
-say "Top client IPs / user agents (httpRequestsAdaptiveGroups)"
+# ============================================ 3. top networks + browsers
+# By network (ASN), country, host and browser - never by IP address. The site
+# promises not to log IPs (www/privacy.html), and an export kept on disk is a
+# log. Until 2026-12-16 this saved client IPs to top_clients.csv.
+say "Top networks / browsers (httpRequestsAdaptiveGroups)"
 Q_CLIENTS='query($zone:String!,$since:Time!,$until:Time!){
   viewer{ zones(filter:{zoneTag:$zone}){
     httpRequestsAdaptiveGroups(limit:200,
       filter:{datetime_geq:$since, datetime_leq:$until},
       orderBy:[count_DESC]){
       count
-      dimensions{ clientIP clientCountryName clientRequestHTTPHost userAgentBrowser }
+      dimensions{ clientAsn clientASNDescription clientCountryName
+                  clientRequestHTTPHost userAgentBrowser }
     } } } }'
 
 if gql clients "$Q_CLIENTS" "$V_T"; then
-  jq -r '["client_ip","country","host","ua_browser","requests"],
+  jq -r '["asn","network","country","host","ua_browser","requests"],
     (.data.viewer.zones[0].httpRequestsAdaptiveGroups[] |
-      [ .dimensions.clientIP, .dimensions.clientCountryName,
-        .dimensions.clientRequestHTTPHost, .dimensions.userAgentBrowser,
-        .count ])
-    | @csv' "$RAW_DIR/clients.json" > "$OUTDIR/top_clients.csv"
+      [ .dimensions.clientAsn, .dimensions.clientASNDescription,
+        .dimensions.clientCountryName, .dimensions.clientRequestHTTPHost,
+        .dimensions.userAgentBrowser, .count ])
+    | @csv' "$RAW_DIR/clients.json" > "$OUTDIR/top_networks.csv"
 fi
 
 # ==================================================== 4. WAF / firewall events

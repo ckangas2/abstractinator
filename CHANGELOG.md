@@ -8,6 +8,12 @@ Development before v2.0.0 was untagged; see the git history for detail.
 
 ## [Unreleased]
 
+### Privacy
+- `deploy/cf_analytics.sh` no longer exports client IP addresses. Its
+  top-clients query saved them to `top_clients.csv` (and the raw JSON), against
+  the privacy page's promise not to log IPs; it now groups by network (ASN),
+  country, host and browser into `top_networks.csv`. Saved copies were deleted.
+
 ### Fixed (silent failures audit)
 - `get_fulltext(doi=...)` no longer tells agents a paper is "not open access"
   when Europe PMC simply couldn't be reached: a failed DOI lookup is now an
