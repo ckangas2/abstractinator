@@ -200,7 +200,7 @@ SESSION_HEADER = "mcp-session-id"
 def _session_from(ctx):
     try:
         return _hash_session(ctx.request.headers.get(SESSION_HEADER))
-    except Exception:
+    except Exception:  # quiet-ok: no session header -> logged without one
         return None
 
 
@@ -230,7 +230,7 @@ def _client_from(ctx):
             ua = ctx.request.headers.get("user-agent")
             if ua:
                 return "ua:{}".format(ua[:80])
-        except Exception:
+        except Exception:  # quiet-ok: no user agent -> logged without a client name
             pass
         return None
     try:
@@ -239,7 +239,7 @@ def _client_from(ctx):
         else:
             name, version = getattr(info, "name", None), getattr(info, "version", None)
         return "{}/{}".format(name or "unknown", version or "?")
-    except Exception:
+    except Exception:  # quiet-ok: odd clientInfo -> logged without a client name
         return None
 
 
@@ -506,7 +506,7 @@ async def search_literature(
             headers["X-Session-Id"] = sess
         if cli:
             headers["X-Client-Name"] = cli
-    except Exception:
+    except Exception:  # quiet-ok: identity headers are optional; the call goes ahead
         pass
 
     try:
@@ -577,7 +577,7 @@ async def get_fulltext(
             headers["X-Session-Id"] = sess
         if cli:
             headers["X-Client-Name"] = cli
-    except Exception:
+    except Exception:  # quiet-ok: identity headers are optional; the call goes ahead
         pass
 
     try:
@@ -608,7 +608,7 @@ def _identity_headers():
             headers["X-Session-Id"] = sess
         if cli:
             headers["X-Client-Name"] = cli
-    except Exception:
+    except Exception:  # quiet-ok: identity headers are optional; the call goes ahead
         pass
     return headers
 
@@ -625,7 +625,7 @@ async def _registry_get(path, params):
     if r.status_code in (400, 404, 503):
         try:
             return r.json()
-        except Exception:
+        except Exception:  # quiet-ok: non-JSON error body -> the generic HTTP error below
             pass
     if r.status_code >= 400:
         return {"error": f"Registry lookup failed (HTTP {r.status_code}).",
@@ -815,7 +815,7 @@ async def send_feedback(
             err = r.json().get("error")
             if isinstance(err, str):
                 return {"error": err[:500]}
-        except Exception:
+        except Exception:  # quiet-ok: non-JSON error body -> the generic HTTP error below
             pass
     if r.status_code >= 400:
         return {"error": f"The report could not be sent (HTTP {r.status_code})."}

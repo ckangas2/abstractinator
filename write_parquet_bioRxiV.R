@@ -32,11 +32,12 @@ get_content_data <- function(start_d, end_d) {
         req_timeout(30) %>%
         req_retry(max_tries = 3, max_seconds = 60)
       
-      resp <- tryCatch({
-        req_perform(req)
-      }, error = function(e) NULL)
-      
-      if (is.null(resp)) { cat("X"); break }
+      # A failed page stops the build: quietly moving on would write a store
+      # missing everything after this page (as the daily updater once did).
+      resp <- tryCatch(req_perform(req), error = function(e) {
+        stop(sprintf("bioRxiv page failed: %s %s cursor %s: %s", server, date_fmt, cursor,
+                     conditionMessage(e)), call. = FALSE)
+      })
       
       json <- fromJSON(resp_body_string(resp), simplifyVector = FALSE)
       chunk <- json$collection

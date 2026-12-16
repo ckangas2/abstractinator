@@ -23,7 +23,7 @@ reconstruct_abstract <- function(inverted_index) {
     # 3. Collapse into a string
     paste(sorted_words, collapse = " ")
     
-  }, error = function(e) NA_character_)
+  }, error = function(e) NA_character_)  # quiet-ok: unreadable abstract index -> no abstract for this record
 }
 
 # --- 2. THE NAVIGATOR (Affiliations) ---
@@ -94,7 +94,7 @@ get_openalex_data <- function(search_term, mailto = NULL, per_page = 200, max_re
     # and is reported as a failed source rather than an empty one.
     for (attempt in 1:3) {
       resp <- tryCatch({ GET(base_url, query = query_params, openalex_auth(api_key), httr::timeout(60)) },
-                       error = function(e) NULL)
+                       error = function(e) NULL)  # quiet-ok: handled below: stop() or marked incomplete
       if (is.null(resp) || status_code(resp) != 429 || attempt == 3) break
       Sys.sleep(attempt)
     }

@@ -127,7 +127,13 @@ registry_chip_index <- local({
         stringsAsFactors = FALSE)
       programs$family[is.na(programs$family)] <- ""
       list(names = names_df, programs = programs)
-    }, error = function(e) NULL)
+    }, error = function(e) {
+      message("[Registry] Could not read ", path, ": ", conditionMessage(e))
+      NULL
+    })
+    # A failed read is not cached, so the next call tries again instead of
+    # showing no registry links until the database file next changes.
+    if (is.null(index)) return(NULL)
     cache$path <- path
     cache$mtime <- mtime
     cache$index <- index
@@ -184,13 +190,22 @@ registry_programs_html <- function(titles, abstracts, index = registry_chip_inde
   n <- length(titles)
   if (is.null(index) || n == 0L) return(rep("", n))
   out <- character(n)
+  failed <- 0L; first_error <- NULL
   for (i in seq_len(n)) {
-    m <- tryCatch(registry_match(titles[i], abstracts[i], index), error = function(e) NULL)
+    m <- tryCatch(registry_match(titles[i], abstracts[i], index), error = function(e) {
+      failed <<- failed + 1L
+      if (is.null(first_error)) first_error <<- conditionMessage(e)
+      NULL
+    })
     if (is.null(m) || nrow(m) == 0L) next
     m <- utils::head(m, max_chips)
     out[i] <- paste(vapply(seq_len(nrow(m)), function(j)
       registry_chip_html(m$axp_id[j], m$alias[j], index$programs), ""), collapse = " ")
   }
+  # One bad record loses only its own chips; a bug would lose all of them, so
+  # it is reported rather than shown as "no programs named".
+  if (failed > 0L) message(sprintf("[Registry] Matching failed for %d of %d results: %s",
+                                   failed, n, first_error))
   out
 }
 

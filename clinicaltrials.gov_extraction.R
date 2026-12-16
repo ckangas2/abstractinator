@@ -85,7 +85,7 @@ get_clinical_trials_data <- function(search_term, limit = 10000) {
     # We use tryCatch to prevent one bad page from crashing the whole pipeline
     response <- tryCatch({
       GET(url = api_url, query = query_params, add_headers(`accept` = "application/json"), httr::timeout(60))
-    }, error = function(e) NULL)
+    }, error = function(e) NULL)  # quiet-ok: handled below: stop() or marked incomplete
     
     if (is.null(response) || http_status(response)$category != "Success") {
       status <- if (is.null(response)) "network error" else http_status(response)$message
@@ -209,16 +209,16 @@ get_clinical_trials_data <- function(search_term, limit = 10000) {
       c_date <- if (!is.null(completion_dates[i])) completion_dates[i] else NA_character_
       stat   <- if (!is.null(overall_statuses[i])) overall_statuses[i] else NA_character_
       phase_val <- format_ctgov_phase(
-        tryCatch(phases_list[[i]], error = function(e) NULL)
+        tryCatch(phases_list[[i]], error = function(e) NULL)  # quiet-ok: field absent on this trial -> NA
       )
-      iv_i <- tryCatch(interventions_list[[i]], error = function(e) NULL)
+      iv_i <- tryCatch(interventions_list[[i]], error = function(e) NULL)  # quiet-ok: field absent on this trial -> NA
       interventions_val <- format_ctgov_interventions(iv_i)
       other_names_val <- format_ctgov_other_names(iv_i)
       references_val <- format_ctgov_references(
-        tryCatch(references_list[[i]], error = function(e) NULL))
+        tryCatch(references_list[[i]], error = function(e) NULL))  # quiet-ok: field absent on this trial -> NA
       last_update_val <- if (!is.null(last_updates) && length(last_updates) >= i) as.character(last_updates[i]) else NA_character_
       conditions_val <- format_ctgov_conditions(
-        tryCatch(conditions_list[[i]], error = function(e) NULL))
+        tryCatch(conditions_list[[i]], error = function(e) NULL))  # quiet-ok: field absent on this trial -> NA
       
       # Data stays plain: the start date is the record's date, and status and
       # end date get their own fields. The website builds its

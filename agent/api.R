@@ -100,7 +100,7 @@ function(req, res) {
         client  = if (nzchar(cli))  cli  else NA_character_,
         status  = "rate_limited"
       )
-    }, error = function(e) invisible(NULL))
+    }, error = function(e) invisible(NULL))  # quiet-ok: logging a throttle must never break the 429 reply
   }
   now <- as.numeric(Sys.time())
 
@@ -163,8 +163,18 @@ function(req, res, pmcid = "", doi = "", max_chars = 20000) {
 
   resolved_from_doi <- FALSE
   if (!nzchar(pmcid)) {
-    pmcid <- resolve_pmcid_from_doi(doi)
+    pmcid <- tryCatch(resolve_pmcid_from_doi(doi), error = function(e) {
+      message("[Fulltext] ", conditionMessage(e))
+      structure(NA_character_, failed = TRUE)
+    })
     resolved_from_doi <- TRUE
+    if (isTRUE(attr(pmcid, "failed"))) {
+      res$status <- 502
+      return(list(
+        doi = doi, status = "failed",
+        error = "Europe PMC could not be reached to look up that DOI. Please try again later."
+      ))
+    }
     if (is.na(pmcid)) {
       return(list(
         doi = doi, status = "not_open_access",

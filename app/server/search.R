@@ -160,20 +160,20 @@
       log_channel <- tryCatch({
         qs <- shiny::parseQueryString(session$clientData$url_search)
         if (identical(qs$self, "1")) "self" else "website"
-      }, error = function(e) "website")
+      }, error = function(e) "website")  # quiet-ok: log field only; default channel
 
       # Records found before deduplication, vs log_count which is after it.
       log_total_found <- tryCatch(
         if (!is.null(extraction_results$original_combined_data)) {
           nrow(extraction_results$original_combined_data)
         } else NA_integer_,
-        error = function(e) NA_integer_
+        error = function(e) NA_integer_  # quiet-ok: log field only
       )
 
       log_sources <- tryCatch({
         d <- extraction_results$deduplicated_data
         if (!is.null(d) && "Source" %in% names(d)) as.list(table(d$Source)) else NULL
-      }, error = function(e) NULL)
+      }, error = function(e) NULL)  # quiet-ok: log field only
 
       log_search_to_s3(
         search_term    = search_term,

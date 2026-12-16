@@ -514,7 +514,7 @@ def _pub_types(rec):
 def _int(x):
     try:
         return int(str(x)[:4])
-    except (TypeError, ValueError):
+    except (TypeError, ValueError):  # quiet-ok: non-numeric year -> no year
         return None
 
 

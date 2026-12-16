@@ -66,7 +66,7 @@ fulltext_cache_dir <- function() {
   if (!file.exists(p)) return(NULL)
   age <- as.numeric(difftime(Sys.time(), file.mtime(p), units = "days"))
   if (age > max_age_days) return(NULL)
-  tryCatch(jsonlite::fromJSON(p), error = function(e) NULL)
+  tryCatch(jsonlite::fromJSON(p), error = function(e) NULL)  # quiet-ok: corrupt cache file reads as a miss and is refetched
 }
 
 .ft_cache_write <- function(rec) {
@@ -80,14 +80,16 @@ fulltext_cache_dir <- function() {
     writeLines(jsonlite::toJSON(rec, auto_unbox = TRUE), tmp)
     file.rename(tmp, path)
     TRUE
-  }, error = function(e) FALSE)
+  }, error = function(e) FALSE)  # quiet-ok: cache write; the text is still returned
 }
 
 # HTTP statuses worth one more try: rate limiting and server-side hiccups.
 ft_is_transient <- function(resp) httr2::resp_status(resp) %in% c(429, 500, 502, 503, 504)
 
 #' Look up a PMCID from a DOI via the EPMC search endpoint.
-#' Returns NA_character_ when the article is not in Europe PMC.
+#' Returns NA_character_ when the article is not in Europe PMC, and raises an
+#' error when the lookup itself fails: an outage must not read as "this paper
+#' has no open-access full text".
 resolve_pmcid_from_doi <- function(doi) {
   doi <- trimws(as.character(doi))
   if (!nzchar(doi)) return(NA_character_)
@@ -109,9 +111,10 @@ resolve_pmcid_from_doi <- function(doi) {
       )
     )
     jsonlite::fromJSON(httr2::resp_body_string(resp), flatten = TRUE)
-  }, error = function(e) NULL)
+  }, error = function(e) {
+    stop("Europe PMC DOI lookup failed: ", conditionMessage(e), call. = FALSE)
+  })
 
-  if (is.null(out)) return(NA_character_)
   res <- out$resultList$result
   if (is.null(res) || length(res) == 0) return(NA_character_)
   if (is.data.frame(res)) {
@@ -209,7 +212,7 @@ fetch_epmc_fulltext <- function(pmcid,
                 error = sprintf("Europe PMC returned HTTP %s", code)))
   }
 
-  xml_doc <- tryCatch(httr2::resp_body_xml(resp), error = function(e) NULL)
+  xml_doc <- tryCatch(httr2::resp_body_xml(resp), error = function(e) NULL)  # quiet-ok: handled below: status failed, Malformed XML
   if (!inherits(xml_doc, "xml_document")) {
     return(list(pmcid = pmcid, status = "failed", error = "Malformed XML response"))
   }

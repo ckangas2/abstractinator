@@ -46,7 +46,7 @@ bump <- function(k) assign(k, (get0(k, envir = tally, ifnotfound = 0L)) + 1L, en
 
 for (q in queries) {
   d <- tryCatch(get_epmc_data(q, page_size = 100, max_results = 100),
-                error = function(e) NULL)
+                error = function(e) { message("FAILED: ", q, ": ", conditionMessage(e)); NULL })
   if (is.null(d) || nrow(d) == 0) next
   for (i in seq_len(nrow(d))) {
     terms <- c(d$MeSH_Major[i], d$MeSH_All[i])

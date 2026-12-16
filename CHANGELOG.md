@@ -8,6 +8,33 @@ Development before v2.0.0 was untagged; see the git history for detail.
 
 ## [Unreleased]
 
+### Fixed (silent failures audit)
+- `get_fulltext(doi=...)` no longer tells agents a paper is "not open access"
+  when Europe PMC simply couldn't be reached: a failed DOI lookup is now an
+  error (HTTP 502, status "failed").
+- Registry links no longer disappear until the next weekly database swap if
+  one read of `registry.sqlite` fails: the failure is logged and not cached.
+  A record whose matching errors is counted and logged instead of silently
+  showing no programs.
+- Scopus abstract lookups log how many replies had no readable abstract
+  (the sign of a changed API format) instead of dropping them silently.
+- The one-off bioRxiv builder (`write_parquet_bioRxiV.R`) stops on a failed
+  page instead of quietly ending that server early.
+- `deploy/warm_mesh.R` and `deploy/propose_aliases.R` say FAILED for a query
+  that errored instead of "no records".
+- The bioRxiv updater no longer prints a "cannot open file" warning when no
+  status file exists yet.
+
+### Added (checks)
+- Checks that no error handler swallows an error silently
+  (`tests/testthat/test-quiet-errors.R`, `tracker/tests/test_quiet_errors.py`).
+  Every R `error = function(e) ...` and Python `except` must report the
+  failure, pass it on, or carry `# quiet-ok: <reason>`; bare `except:` is
+  banned. Prompted by the two-month bioRxiv gap and by Liu et al. 2026
+  ("Debt Behind the AI Boom", arXiv:2603.28592), whose commonest finding in
+  AI-written code is exactly this pattern. 43 existing handlers were reviewed:
+  7 fixed above, 36 marked with why staying quiet is safe.
+
 ### Fixed
 - bioRxiv update retries: a server error (500, 502, 504), timeout or dropped
   connection now gets up to 6 tries with backoff over 5 minutes per page,

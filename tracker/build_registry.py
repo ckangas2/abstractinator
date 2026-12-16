@@ -301,7 +301,7 @@ def _month_or_day(d):
         if len(d) == 7:
             return dt.date(int(d[:4]), int(d[5:7]), 15)
         return dt.date.fromisoformat(d[:10])
-    except ValueError:
+    except ValueError:  # quiet-ok: unparseable date -> no date
         return None
 
 

@@ -150,7 +150,7 @@ registry_events <- function(con, progs, where, params, limit) {
   ev <- DBI::dbGetQuery(con, sql, params = c(params, list(as.integer(limit))))
   lapply(seq_len(nrow(ev)), function(i) {
     ids <- tryCatch(as.character(unlist(jsonlite::fromJSON(ev$axp_ids[i]))),
-                    error = function(e) character(0))
+                    error = function(e) character(0))  # quiet-ok: malformed program list on one event shows it unlinked
     list(event_id = ev$event_id[i], snapshot_date = ev$snapshot_date[i],
          previous_date = ev$previous_date[i], nct_id = ev$nct_id[i],
          brief_title = ev$brief_title[i], type = ev$type[i],

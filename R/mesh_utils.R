@@ -51,7 +51,7 @@ mesh_lookup <- function(label, use_cache = TRUE) {
   if (use_cache) {
     p <- .mesh_path(label)
     if (file.exists(p)) {
-      hit <- tryCatch(readRDS(p), error = function(e) NULL)
+      hit <- tryCatch(readRDS(p), error = function(e) NULL)  # quiet-ok: corrupt cache file reads as a miss and is refetched
       if (!is.null(hit)) {
         assign(key, hit, envir = .mesh_mem)
         return(hit)
@@ -89,7 +89,7 @@ mesh_lookup <- function(label, use_cache = TRUE) {
 
       list(trees = trees, terms = unique(c(label, terms)), fetched = Sys.Date())
     }
-  }, error = function(e) NULL)
+  }, error = function(e) NULL)  # quiet-ok: handled below: not cached, queued for the nightly retry
 
   # Network or server error: answer "unknown" for now but cache nothing, so a
   # later search (or the nightly warm-up) tries again. Caching it would turn
@@ -105,7 +105,7 @@ mesh_lookup <- function(label, use_cache = TRUE) {
   path <- .mesh_path(label)
   tmp <- paste0(path, ".tmp", Sys.getpid())
   tryCatch({ saveRDS(rec, tmp); file.rename(tmp, path) },
-           error = function(e) invisible(NULL), finally = unlink(tmp))
+           error = function(e) invisible(NULL), finally = unlink(tmp))  # quiet-ok: cache write; the result is still returned
   assign(key, rec, envir = .mesh_mem)
   Sys.sleep(0.1)
   rec
@@ -179,6 +179,6 @@ mesh_queue_pending <- function(labels) {
     if (!dir.exists(d)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
     cat(paste0(gsub("[\r\n]+", " ", labels), "\n"), file = mesh_pending_path(),
         sep = "", append = TRUE)
-  }, error = function(e) invisible(NULL))
+  }, error = function(e) invisible(NULL))  # quiet-ok: retry queue is best-effort; the nightly warm-up re-reads misses
   invisible(NULL)
 }

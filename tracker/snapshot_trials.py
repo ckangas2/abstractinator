@@ -148,7 +148,7 @@ def _list(x):
 def _int(x):
     try:
         return int(x)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError):  # quiet-ok: non-numeric count -> no count
         return None
 
 

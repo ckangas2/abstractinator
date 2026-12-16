@@ -157,7 +157,7 @@ fetch_search_logs <- function(dir = log_dir()) {
       as_tibble(lapply(rec, function(x) {
         if (length(x) == 0) NA_character_ else as.character(x)
       }))
-    }, error = function(e) NULL)
+    }, error = function(e) NULL)  # quiet-ok: an unreadable log file is skipped; the rest are counted
   })
 
   if (is.null(logs_df) || nrow(logs_df) == 0) return(logs_df)

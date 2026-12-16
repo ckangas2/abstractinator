@@ -42,6 +42,7 @@ retrieve_scopus_abstracts <- function(deduplicated_df, search_term = "DOI_lookup
   abstracts <- list()  # doi -> abstract text
   status_log <- integer(0)  # every HTTP status seen, for the summary line
   denied <- FALSE           # TRUE if Elsevier refuses this key for abstracts
+  unreadable <- 0L          # 200 replies whose JSON didn't have the expected shape
   
   # Fetch a set of DOIs in throttled parallel batches.
   # Returns the DOIs that should be retried (429 rate limit, 5xx, network errors).
@@ -61,7 +62,7 @@ retrieve_scopus_abstracts <- function(deduplicated_df, search_term = "DOI_lookup
         if (status == 200) {
           new_abstract <- tryCatch(
             httr2::resp_body_json(r)$`abstracts-retrieval-response`$coredata$`dc:description`,
-            error = function(e) NULL  # silent fail on JSON structure changes
+            error = function(e) { unreadable <<- unreadable + 1L; NULL }
           )
           if (!is.null(new_abstract)) abstracts[[batch[j]]] <<- new_abstract
         } else if (status == 429 || status >= 500) {
@@ -105,6 +106,8 @@ retrieve_scopus_abstracts <- function(deduplicated_df, search_term = "DOI_lookup
     print(paste("    > HTTP statuses:", paste0(names(tally), " x", tally, collapse = ", ")))
   }
   if (denied) print("    > Elsevier denied abstract access for this key (401/403). Skipped remaining lookups.")
+  # Usually means Elsevier changed its reply format, so say it loudly.
+  if (unreadable > 0L) message(sprintf("[Scopus] %d replies had no readable abstract field; has the API format changed?", unreadable))
   
   cat("\n")
   print("    > Abstract retrieval complete.")

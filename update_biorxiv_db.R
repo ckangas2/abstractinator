@@ -77,7 +77,7 @@ fetch_page <- function(server, date_fmt, cursor) {
                    error = function(e) { why <<- conditionMessage(e); NULL })
   if (is.null(resp)) return(list(error = short_reason(why)))
   json <- tryCatch(fromJSON(resp_body_string(resp), simplifyVector = FALSE),
-                   error = function(e) NULL)
+                   error = function(e) NULL)  # quiet-ok: handled below: reported as a failed page
   if (!is.list(json)) return(list(error = "reply was not JSON"))
   list(records = if (is.null(json$collection)) list() else json$collection)
 }
@@ -167,7 +167,7 @@ update_window <- function(latest_stored, today = Sys.Date(),
     as.Date(latest_stored) - overlap
   # A run that lost pages leaves resume_from: start no later than that.
   resume <- if (is.character(resume_from) && length(resume_from) == 1L)
-    tryCatch(as.Date(resume_from), error = function(e) as.Date(NA)) else as.Date(NA)
+    tryCatch(as.Date(resume_from), error = function(e) as.Date(NA)) else as.Date(NA)  # quiet-ok: a malformed resume date is ignored
   if (!nzchar(start_override) && !is.na(resume) && resume < start)
     start <- resume
   list(start = start, end = end)
@@ -175,7 +175,8 @@ update_window <- function(latest_stored, today = Sys.Date(),
 
 # The previous run's resume_from, if it left one.
 read_resume_from <- function(path = file.path(LOCAL_DB_DIR, "_status.json")) {
-  st <- tryCatch(jsonlite::read_json(path), error = function(e) NULL)
+  if (!file.exists(path)) return(NULL)
+  st <- tryCatch(jsonlite::read_json(path), error = function(e) NULL)  # quiet-ok: no status file yet means no resume point
   r <- if (is.list(st)) st$resume_from else NULL
   if (is.character(r) && length(r) == 1L) r else NULL
 }
@@ -335,7 +336,7 @@ run_update <- function() tryCatch({
   tryCatch(write_status(list(ok = FALSE,
                              problems = paste("update failed:", substr(conditionMessage(e), 1, 300)),
                              resume_from = read_resume_from())),
-           error = function(e2) NULL)
+           error = function(e2) NULL)  # quiet-ok: already failing and alerted; the status file is extra
   quit(save = "no", status = 1)
 })
 

@@ -31,7 +31,7 @@ landscape_df <- reactive({
 output$programCards <- renderUI({
   df <- landscape_df()
   req(df)
-  cards <- tryCatch(registry_program_cards(df), error = function(e) NULL)
+  cards <- tryCatch(registry_program_cards(df), error = function(e) NULL)  # quiet-ok: handled below: shows 'registry isn't available'
   if (is.null(cards)) {
     return(p(class = "plot-caveat", "The program registry isn't available right now."))
   }

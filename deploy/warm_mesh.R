@@ -56,7 +56,8 @@ cat(sprintf("Warming MeSH cache from %d queries\n\n", length(queries)))
 seen <- character(0)
 for (q in queries) {
   d <- tryCatch(get_epmc_data(q, page_size = 100, max_results = 100),
-                error = function(e) NULL)
+                error = function(e) { cat(sprintf("  %-28s FAILED: %s\n", q, conditionMessage(e))); FALSE })
+  if (isFALSE(d)) next
   if (is.null(d) || nrow(d) == 0) { cat(sprintf("  %-28s no records\n", q)); next }
   terms <- unlist(strsplit(paste(c(d$MeSH_Major, d$MeSH_All), collapse = "; "), ";", fixed = TRUE))
   terms <- unique(trimws(terms))
